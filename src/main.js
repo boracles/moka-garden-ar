@@ -667,20 +667,36 @@ ui('brush-shape').addEventListener('change',updateBrushHint);
 // Sculptural body shapes preserve the original mesh topology. Choose a base before adding parts.
 const bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();
 const smoothForm=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+
+const mokaOriginalSide=[[0,2.18],[.19,2.12],[.30,1.96],[.29,1.77],[.23,1.62],[.33,1.55],[.53,1.59],[.77,1.63],[.97,1.64],[1.055,1.56],[1.02,1.45],[.85,1.36],[.64,1.29],[.42,1.22],[.36,1.08],[.38,.89],[.45,.65],[.52,.38],[.53,.17],[.44,.095],[.32,.14],[.24,.30],[.16,.53],[.085,.68],[0,.73]];
+const mokaProfiles={
+ pebble:{depth:.47,center:1.12,side:[[0,2.02],[.29,1.99],[.52,1.89],[.68,1.72],[.75,1.52],[.76,1.40],[.85,1.37],[.92,1.26],[.94,1.13],[.9,1.04],[.84,1.03],[.79,1.10],[.76,1.16],[.75,1.07],[.73,.87],[.67,.66],[.52,.48],[.48,.31],[.50,.19],[.45,.10],[.28,.095],[.18,.14],[.145,.26],[.07,.35],[0,.37]]},
+ seed:{depth:.44,center:1.20,side:[[0,2.34],[.14,2.29],[.25,2.14],[.33,1.96],[.43,1.73],[.51,1.53],[.62,1.43],[.68,1.31],[.70,1.18],[.66,1.06],[.60,1.03],[.55,1.14],[.53,1.23],[.53,1.06],[.54,.86],[.51,.65],[.44,.46],[.40,.30],[.42,.17],[.37,.095],[.23,.09],[.16,.14],[.13,.28],[.065,.39],[0,.40]]},
+ tower:{depth:.34,center:1.33,side:[[0,2.55],[.24,2.49],[.38,2.35],[.42,2.11],[.43,1.87],[.43,1.67],[.51,1.58],[.57,1.42],[.60,1.26],[.56,1.15],[.50,1.14],[.44,1.25],[.43,1.43],[.43,1.28],[.43,1.10],[.41,.86],[.38,.62],[.35,.4],[.36,.22],[.32,.12],[.21,.10],[.14,.16],[.105,.31],[.045,.40],[0,.41]]},
+ round:{depth:.53,center:1.05,side:[[0,1.92],[.33,1.90],[.57,1.80],[.74,1.65],[.84,1.48],[.90,1.33],[.99,1.30],[1.07,1.22],[1.10,1.09],[1.04,1.00],[.96,1.00],[.90,1.08],[.87,1.15],[.88,1.02],[.83,.79],[.75,.59],[.62,.42],[.57,.28],[.58,.16],[.51,.10],[.32,.10],[.24,.13],[.18,.24],[.08,.30],[0,.32]]},
+ wavy:{depth:.48,center:1.17,side:[[0,2.19],[.28,2.22],[.5,2.10],[.53,1.89],[.48,1.72],[.55,1.57],[.68,1.54],[.76,1.42],[.77,1.27],[.72,1.16],[.65,1.16],[.57,1.27],[.57,1.35],[.62,1.17],[.66,.96],[.62,.75],[.53,.55],[.46,.37],[.47,.20],[.40,.11],[.26,.10],[.18,.14],[.14,.29],[.065,.37],[0,.39]]},
+ asym:{depth:.48,center:1.14,side:[[0,2.12],[.31,2.14],[.55,1.99],[.70,1.80],[.72,1.61],[.68,1.43],[.81,1.42],[.90,1.33],[.92,1.19],[.86,1.08],[.79,1.07],[.73,1.17],[.69,1.24],[.68,1.05],[.65,.88],[.59,.65],[.53,.46],[.46,.30],[.48,.16],[.41,.10],[.26,.10],[.17,.15],[.13,.28],[.05,.36],[0,.38]]}
+};
+function mokaRoundedShape(form,base){
+ const profile=mokaProfiles[form];if(!profile)return base.slice();
+ const outline=side=>[...side,...side.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
+ const orig=new THREE.CatmullRomCurve3(outline(mokaOriginalSide).map(([x,y])=>new THREE.Vector3(x,y,0)),true);
+ const shape=outline(profile.side).map(([x,y])=>new THREE.Vector3(x+(form==='asym'?.135*Math.sin(y*2.4):form==='seed'?.12*Math.pow(y/2.4,3):0),y,0));
+ const curve=new THREE.CatmullRomCurve3(shape,true),slices=240,rings=96,cy=profile.center;
+ orig.arcLengthDivisions=slices*4;
+ const rim=Array.from({length:slices},(_,i)=>curve.getPoint(orig.getUtoTmapping(i/slices)));
+ const seg=rim.map((a,i)=>{const b=rim[(i+1)%slices],dx=b.x-a.x,dy=b.y-a.y;return [a.x,a.y,dx,dy,dx*dx+dy*dy||1]});
+ function depthAt(x,y,cos){let d=Infinity;for(const [ax,ay,dx,dy,k] of seg){const f=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/k));d=Math.min(d,(x-ax-dx*f)**2+(y-ay-dy*f)**2);}const t=Math.min(profile.depth,Math.sqrt(d));return Math.min(Math.abs(cos)*profile.depth,Math.sqrt(t*(2*profile.depth-t)));}
+ const out=new Float32Array(base.length),centerX=form==='asym'?.04:0;let j=0;
+ const put=(x,y,z)=>{out[j++]=x;out[j++]=y;out[j++]=z;};
+ put(centerX,cy,depthAt(centerX,cy,1));
+ for(let ring=1;ring<rings;ring++){const a=Math.PI*ring/rings,r=Math.sin(a),cos=Math.cos(a);for(const b of rim){const x=centerX+(b.x-centerX)*r,y=cy+(b.y-cy)*r;put(x,y,ring===rings/2?0:Math.sign(cos)*depthAt(x,y,cos));}}
+ put(centerX,cy,-depthAt(centerX,cy,1));
+ return j===out.length?out:base.slice();
+}
 function applyBodyForm(form){
  if(showingExample||step!=='make'||avatar.parts.size||avatar.decorations.length)return;
- const mesh=avatar.bodyMesh,old=mesh.geometry.getAttribute('position').array.slice(),next=bodyFormBase.slice();
- for(let i=0;i<next.length;i+=3){
-  let x=bodyFormBase[i],y=bodyFormBase[i+1],z=bodyFormBase[i+2],a=Math.abs(x),sign=Math.sign(x);
-  const arm=smoothForm(a,.32,1.0)*smoothForm(y,1,1.42),top=smoothForm(y,1.46,2.18),belly=Math.exp(-Math.pow((y-.96)/.45,2));
-  if(form==='pebble'){x=sign*(Math.min(a,.34)*1.72+Math.max(0,a-.34)*.20);y=.08+y*.86-.32*(1-smoothForm(y,.12,.74))*y-.1*arm;z*=1.56;}
-  if(form==='seed'){x=sign*(Math.min(a,.31)*(1.20+.46*smoothForm(y,1.0,1.9))+Math.max(0,a-.31)*.22)+.13*top;y=.08+y*.94-.20*arm-.30*y*(1-smoothForm(y,.08,.78));z*=1.38;}
-  if(form==='tower'){x=sign*(Math.min(a,.32)*.84+Math.max(0,a-.32)*.24)+.18*top;y+=.67*top-.36*arm;z*=1.3;}
-  if(form==='round'){x*=1+.69*belly-.34*arm;y=.05+y*.80-.13*arm;z*=1+.95*belly;}
-  if(form==='wavy'){x*=1+.12*Math.sin(y*10+1)+.18*belly-.22*arm;y+=.065*sign*arm;z*=1.15+.12*Math.sin(y*10);}
-  if(form==='asym'){x=x*(.82+.26*Math.sin(y*4))+.23*Math.sin(y*2.9)*smoothForm(y,.1,.7);y+=.37*sign*arm+.22*top;z*=1.25;}
-  next[i]=x;next[i+1]=y;next[i+2]=z;
- }
+ const mesh=avatar.bodyMesh,old=mesh.geometry.getAttribute('position').array.slice(),next=mokaRoundedShape(form,bodyFormBase);
  restoreBrushAttribute(mesh,'position',next);invalidateBodyRig();updateClayFusion(avatar.model);frameModel(avatar.model,true);rememberEdit({attribute:'position',changes:new Map([[mesh,old]])});
 }
 function applyBodyPattern(style){
@@ -732,7 +748,7 @@ ui('body-pattern').addEventListener('change',()=>applyBodyPattern(ui('body-patte
 ui('face-shape').addEventListener('change',updateBrushHint);
 ui('finish').addEventListener('change',()=>{
   invalidateRegistration();
-  setFinish(ui('finish').value.startsWith('fur')?'velvet':ui('finish').value);
+  const mode=ui('finish').value;setFinish(mode.startsWith('fur')?'velvet':mode==='glass'?'pearl':mode);const mat=avatar.bodyMesh.material;Object.assign(mat,mode==='glass'?{transmission:.58,thickness:.38,ior:1.38,roughness:.19,clearcoat:1,iridescence:.45}:{transmission:0,thickness:0,ior:1.5});mat.needsUpdate=true;
 });
 
 for (const [part,controls] of Object.entries(partShapeControls)) for (const control of controls) {
@@ -1071,7 +1087,7 @@ ui('replay').addEventListener('click',()=>{
   preview(motionClip);
 });
 function gardenWork() {
-  mokaFurSync(displayAvatar(),ui('finish').value);
+  mokaFurSync(displayAvatar(),ui('finish').value,true);
   const model=snapshotModel(displayAvatar());
   const rule=selectedRule();
   const animations=[motionClip,...clayClips.values()].filter(Boolean);
@@ -1456,7 +1472,7 @@ async function saveImage(blob,name) {
 /* Real, exportable plush fibers. Rebuild only when the sculpt or paint changes. */
 const mokaFurCache=new WeakMap();
 const mokaFurMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide});
-function mokaFurSync(av,mode){
+function mokaFurSync(av,mode,force=false){
  const model=av?.model;if(!model)return;
  const enabled=mode==='fur'||mode==='furLong';
  let st=mokaFurCache.get(model);
@@ -1467,18 +1483,19 @@ function mokaFurSync(av,mode){
  const g=host.geometry,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,k=g.attributes.skinIndex,sw=g.attributes.skinWeight,idx=g.index;
  const key=[p.version,n.version,c.version,mode].join(':');
  if(st?.host===host&&st.key===key)return;
+ if(!force&&st?.host===host&&st.mode===mode){if(st.pending!==key){st.pending=key;st.changed=performance.now();return;}if(performance.now()-st.changed<170)return;}
  if(st){st.hair.removeFromParent();st.hair.geometry.dispose();}
  let rng=73819; const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
- const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?12000:13000;
- const vp=[],vc=[],vi=[],vw=[];
+ const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?34000:42000;
+ const vp=[],vc=[],vn=[],vi=[],vw=[];
  const attr=(id,a)=>[a.getX(id),a.getY(id),a.getZ(id)];
  const len=v=>Math.hypot(...v)||1,unit=v=>{let l=len(v);return v.map(x=>x/l);};
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
  const add=(a,b,t=1)=>a.map((x,i)=>x+b[i]*t);
  const weights=[];let total=0;
- for(let t=0;t<triCount;t++){const ids=[0,1,2].map(j=>idx?idx.getX(t*3+j):t*3+j);const [a,b,d]=ids.map(i=>attr(i,p));total+=len(cross(add(b,a,-1),add(d,a,-1)))*.5;weights.push(total);}
+ for(let t=0;t<triCount;t++){const ids=[0,1,2].map(j=>idx?idx.getX(t*3+j):t*3+j);const [a,b,d]=ids.map(i=>attr(i,p));total+=Math.hypot(...cross(add(b,a,-1),add(d,a,-1)))*.5;weights.push(total);}
  if(total<.00001)return;
- function emit(v,color,skin){vp.push(...v);vc.push(...color);if(k&&sw){vi.push(k.getX(skin),k.getY(skin),k.getZ(skin),k.getW(skin));vw.push(sw.getX(skin),sw.getY(skin),sw.getZ(skin),sw.getW(skin));}}
+ function emit(v,color,skin,normal){vp.push(...v);vc.push(...color);vn.push(...normal);if(k&&sw){vi.push(k.getX(skin),k.getY(skin),k.getZ(skin),k.getW(skin));vw.push(sw.getX(skin),sw.getY(skin),sw.getZ(skin),sw.getW(skin));}}
  for(let t=0;t<sampleCount;t++){
   const q=rand()*total;let lo=0,hi=triCount-1;while(lo<hi){const med=(lo+hi)>>1;if(weights[med]<q)lo=med+1;else hi=med;}
   const ids=[0,1,2].map(j=>idx?idx.getX(lo*3+j):lo*3+j);
@@ -1487,17 +1504,17 @@ function mokaFurSync(av,mode){
   const axis=Math.abs(normal[1])>.85?[1,0,0]:[0,1,0],a=unit(cross(normal,axis)),b=unit(cross(normal,a));
   const angle=rand()*Math.PI*2,side=add(a,b,Math.tan(angle*.5)*.2),side2=unit(cross(normal,side));
   const dir=unit(add(add(normal,a,(rand()-.5)*.42),b,(rand()-.5)*.42));
-  const length=(mode==='furLong'?.052:.025)*(0.65+rand()*.9),width=(mode==='furLong'?.0020:.0017)*(0.7+rand()*.55);
-  const tip=add(pos,dir,length),tone=.78+rand()*.50,rootCol=col.map(x=>x*.72),tipCol=col.map(x=>Math.min(1,x*tone+.025));
+  const length=(mode==='furLong'?.028:.014)*(0.65+rand()*.75),width=(mode==='furLong'?.0023:.0019)*(0.8+rand()*.4);
+  const tip=add(pos,dir,length),tone=.96+rand()*.12,rootCol=col.map(x=>x*.90),tipCol=col.map(x=>Math.min(1,x*tone+.012));
   const skin=ids[ww.indexOf(Math.max(...ww))];
-  for(const s of [unit(side),side2]){emit(add(pos,s,-width),rootCol,skin);emit(add(pos,s,width),rootCol,skin);emit(tip,tipCol,skin);}
+  for(const s of [unit(side),side2]){emit(add(pos,s,-width),rootCol,skin,normal);emit(add(pos,s,width),rootCol,skin,normal);emit(tip,tipCol,skin,normal);}
  }
  const geo=new THREE.BufferGeometry();
- geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vp),3));geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(vc),3));geo.computeVertexNormals();
+ geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vp),3));geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(vc),3));geo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(vn),3));
  if(k&&sw){geo.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint16Array(vi),4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(new Float32Array(vw),4));}
  const hair=new host.constructor(geo,mokaFurMaterial);hair.name='PlushFibers';hair.userData.mokaFur=true;hair.position.copy(host.position);hair.quaternion.copy(host.quaternion);hair.scale.copy(host.scale);hair.frustumCulled=false;
  if(host.isSkinnedMesh){hair.bindMode=host.bindMode;hair.bind(host.skeleton,host.bindMatrix);}
- host.parent.add(hair);mokaFurCache.set(model,{hair,host,key});
+ host.parent.add(hair);mokaFurCache.set(model,{hair,host,key,mode});
 }
 function mokaPictureLink(blob,name){
  let link=document.getElementById('picture-download');
@@ -1510,7 +1527,7 @@ function mokaPictureLink(blob,name){
 function characterPicture() {
   if (!renderer) return Promise.resolve(null);
   const ratio=renderer.getPixelRatio();
-  mokaFurSync(displayAvatar(),ui('finish').value);
+  mokaFurSync(displayAvatar(),ui('finish').value,true);
   renderer.setPixelRatio(Math.min(2.2,3000/Math.max(renderer.domElement.clientWidth,renderer.domElement.clientHeight)));
   renderer.render(scene,camera);
   const frame=document.createElement('canvas');
