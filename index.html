@@ -403,6 +403,9 @@ body:has(.sculpt-mode) .steps{order:3;width:100%;justify-content:space-around}
 body:has(.sculpt-mode) .steps button{font-size:11px;padding:6px 3px;gap:3px}
 body:has(.sculpt-mode) .masthead{gap:6px;padding-block:8px}
 }
+
+@media(min-width:651px) and (max-width:970px){.sculpt-mode .tool-rail{padding:4px}.sculpt-mode .tool-rail button{font-size:11px;padding-inline:0}.sculpt-mode .control-panel{scrollbar-width:none}}
+@media(min-width:971px){.sculpt-mode .viewport{inset:46px 0 35px}}
 </style>
 <script>
 (()=>{
@@ -432,7 +435,7 @@ rail.addEventListener('click',e=>{
  if(b)show(['paint','fill','blend','tint','decor','face'].includes(b.dataset.tool)?1:0)
 })
 const gallery=document.createElement('a')
-gallery.href='?examples=1';gallery.target='_blank';gallery.rel='noopener';gallery.className='moka-link';gallery.textContent='캐릭터 12종 둘러보기 ↗';panel.append(gallery)
+gallery.href='?examples=1';gallery.target='_blank';gallery.rel='noopener';gallery.className='moka-link';gallery.textContent='캐릭터 16종 둘러보기 ↗';panel.append(gallery)
 show(0)
 })()
 </script>
