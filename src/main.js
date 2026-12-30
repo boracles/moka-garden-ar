@@ -1689,7 +1689,11 @@ const mokaExampleSpecs=[
  ['찰랑이 · 머리카락 휘날리기',0,0,'velvet','#113596','#195ddd',0,0,.35],
  ['활짝이 · 꽃잎 고개 들기',0,0,'glossy','#fa6420','#ff9b12',0,0,-1.4],
  ['꼬옥이 · 두 팔로 귀 가리기',0,0,'furLong','#d12d74','#ff7793',0,0,1.2],
- ['반짝이 · 더듬이 흔들며 춤추기',0,0,'pearl','#6620bc','#df51cc',0,0,-1]
+ ['반짝이 · 더듬이 흔들며 춤추기',0,0,'pearl','#6620bc','#df51cc',0,0,-1],
+ ['구슬별 · 양손으로 무지개 들기',0,0,'glossy','#e46853','#ffb49a',0,0,.55],
+ ['방울보 · 방울 다리로 뛰기',0,0,'glossy','#ce071b','#ff3425',0,0,-1.1],
+ ['손바람 · 여러 손으로 인사하기',0,0,'velvet','#220f26','#4a2145',0,0,.84],
+ ['빙글 · 동그란 얼굴로 기울기',0,0,'pearl','#2363cc','#9dd6ff',0,0,-1.05]
 ];
 function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const id=mokaExampleSpecs.indexOf(spec),J=av.joints,M=av.bodyMesh,B=M.skeleton.bones;
@@ -1705,7 +1709,7 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  [.21,.43,.86,.108,.052,.83,.046,.54],
  [.26,.47,.57,.123,.075,.56,.055,.57],
  [.47,.83,.245,.206,.15,.88,.12,.31],
- [.405,.59,.46,.18,.095,.65,.083,.205]][id];
+ [.405,.59,.46,.18,.095,.65,.083,.205],[.325,.72,.62,.18,.084,.81,.072,.055],[.225,.46,.92,.136,.071,.91,.065,.59],[.49,.73,.55,.133,.037,.51,.09,.02],[.56,.56,.64,.117,.049,.47,.04,.085]][id];
  const CY=leg+ry*.82+.09,AY=CY+ry*.23,HY=CY+ey,pi=Math.PI,TAU=pi*2;
  const V=(...a)=>new THREE.Vector3(...a),C=x=>new THREE.Color(x),mix=(a,b,t)=>C(a).lerp(C(b),Math.max(0,Math.min(1,t))),ink='#191027',milk='#fff4dd',mint='#6ef2aa',pink='#fd4076',yellow='#ffcd1c',blue='#1647e3',red='#ec3128';
  const body=spec[4],light=spec[5];const verts=[],cols=[],faces=[],keys=[],weights=[],fuzz=[];
@@ -1733,8 +1737,8 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  if(id===8)return mix('#102178','#3d8beb',Math.exp(-((u*.95)**2+(x*7)**2)));
  if(id===11)return mix('#7128e9','#ff71bc',.45+.37*Math.sin(8*y+5*x+4*z));
  return mix(body,light,k)};
- const depth=rx*[.89,.88,.92,.59,.92,.87,.91,.84,.91,.84,.82,.9][id];
- const exponent=[.85,.98,.85,.78,.84,1,.94,.8,.98,.95,.70,.92][id], taper=[.09,.27,-.08,.03,-.05,.18,.02,.12,.02,.26,.07,.17][id];
+ const depth=rx*[.89,.88,.92,.59,.92,.87,.91,.84,.91,.84,.82,.9,.86,.88,.64,.8][id];
+ const exponent=[.85,.98,.85,.78,.84,1,.94,.8,.98,.95,.70,.92,.92,.96,.81,1][id], taper=[.09,.27,-.08,.03,-.05,.18,.02,.12,.02,.26,.07,.17,.42,.21,.1,0][id];
  egg([0,CY,0],[rx,ry,depth],baseCol,trunk,1,0,exponent,taper,id===3||id===7?92:52);
  const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  const angles=[
@@ -1743,23 +1747,30 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  [[.12,.17],[-.11,-.31],.23,-.1],[[-.95,-.24],[.15,.95],-.29,-.22],
  [[.36,.52],[.2,.73],.12,.13],[[-1.22,-.14],[-.77,-.22],-.09,.1],
  [[-.42,.59],[.23,-.42],-.24,-.26],[[.15,.7],[-.94,-.32],.18,.1],
- [[-.49,2.56],[-.49,2.56],.0,-.12],[[.38,.75],[-.49,.37],.24,-.22]][id];
+ [[-.49,2.56],[-.49,2.56],.0,-.12],[[.38,.75],[-.49,.37],.24,-.22],[[.47,1.02],[.47,1.02],0,0],[[-.94,-.88],[-.4,-1.3],-.15,.14],[[.06,.22],[.11,-.26],.02,.04],[[-1.06,.51],[-.91,-.31],.2,-.18]][id];
  turn('Spine',angles[2]);turn('Head',angles[3]);
  for(const s of [-1,1]){
  const t=s>0?'L':'R',A='UpperArm'+t,F='Forearm'+t,L='Thigh'+t,K='Shin'+t;
  const a=angles[s>0?0:1];turn(A,s*a[0],id===10?-.87:0,0);turn(F,s*a[1],id===10?-.23:0,0);
- let stride=[[[.18,0],[-.14,0]],[[.12,0],[-.2,0]],[[.5,-.69],[-.16,.14]],[[.12,0],[-.22,.1]],[[.41,-.08],[-.14,0]],[[.1,0],[-.33,.05]],[[.69,-.46],[-.65,-.33]],[[.39,-.27],[-.39,.31]],[[.71,.16],[-.02,-.12]],[[.07,0],[-.21,.2]],[[.02,0],[-.02,0]],[[.17,0],[-.6,.33]]][id][s>0?0:1];turn(L,stride[0],stride[1]);turn(K,id===6?-s*.48:id===8&&s>0?.58:id===11&&s<0?-.62:0,id===6?1.13:id===7&&s<0?.42:id===2&&s>0?.17:0);
+ let stride=[[[.18,0],[-.14,0]],[[.12,0],[-.2,0]],[[.5,-.69],[-.16,.14]],[[.12,0],[-.22,.1]],[[.41,-.08],[-.14,0]],[[.1,0],[-.33,.05]],[[.69,-.46],[-.65,-.33]],[[.39,-.27],[-.39,.31]],[[.71,.16],[-.02,-.12]],[[.07,0],[-.21,.2]],[[.02,0],[-.02,0]],[[.17,0],[-.6,.33]],[[.1,0],[-.1,0]],[[.62,-.5],[-.51,.51]],[[.08,0],[-.04,0]],[[.23,0],[-.05,0]]][id][s>0?0:1];turn(L,stride[0],stride[1]);turn(K,id===6?-s*.48:id===8&&s>0?.58:id===11&&s<0?-.62:0,id===6?1.13:id===7&&s<0?.42:id===2&&s>0?.17:0);
  const askin=(x,y,z)=>[A,F,smooth(((s*x-shoulder)/arm-.32)/.36)], lskin=(x,y,z)=>[L,K,smooth(((leg+.09-y)/leg-.35)/.3)];
  const ax=q=>s*(shoulder+q*arm),tip=ax(1),lx=s*gap;
- const sleeve=[red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#298655',body,body][id];
- const shoe=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',s>0?'#ed529f':'#2e62ff','#7ae9af','#338853','#9749d5',s>0?'#73efc8':'#ff9856'][id];
- const hand=[red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#89ce36',light,'#6cefc9'][id];
+ const sleeve=[red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#298655',body,body,body,body,'#fa1431','#61b6ed'][id];
+ const shoe=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',s>0?'#ed529f':'#2e62ff','#7ae9af','#338853','#9749d5',s>0?'#73efc8':'#ff9856',s>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
+ const hand=[red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#89ce36',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'][id];
  const bend=id===8?.17:id===7?-.14:id===3?-.10:0;
+ if(id===13)for(let k=0;k<6;k++){
+ const u=k/5,r=.087+.036*Math.cos(5*u)**2;
+ egg([ax(u),AY,.044*u],[r,r,r],k%2?body:light,askin);
+ egg([lx,leg*(1-u)+.099,0],[r*1.24,r*1.28,r*1.24],k%2?light:body,lskin)}
+ if(id===12)for(let j=-1;j<=1;j++)egg([lx+j*.088,.078,.103],[.069,.079,.107],['#585278','#9dcfd2','#e8a32b'][j+1],K)
+ if(id===14){egg([ax(.55),AY,0],[.19,.145,.14],sleeve,askin,0,0,.55)
+ for(const d of [-1,1]){let x=s*.62,y=CY+d*.58;egg([s*.37,CY+d*.38,0],[.38,.14,.13],body,trunk,0,d*s*.8);egg([s*.515,CY+d*.49,0],[.137,.126,.15],red,trunk,0,d*s*.8,.5);egg([x,y,0],[.128,.097,.112],hand,trunk,0,d*s*.8);for(let j=-1;j<=1;j++)tube([[x,y,0],[x+s*.11,y+d*.11,0],[x+s*(.16+j*.058),y+d*(.16-j*.058),0]],[.025,.023],hand,trunk)}}
  tube([[ax(-.09),AY,0],[ax(.3),AY+bend,0],[ax(.7),AY-bend,.035],[tip,AY,.045]],[ar,ar*1.04,ar*.87,ar*.95,ar*.82],sleeve,askin,[6,10].includes(id)?1:0,42);
  if(id===4){grid(40,32,(u,a)=>{const r=Math.sin(pi*u)**.55;return [ax(u-.02),AY-.22*r+.25*r*Math.cos(a)+.03*Math.cos(7*pi*u),.11*r*Math.sin(a)]},(x,y,z)=>mix('#ffbcba','#ea496b',Math.abs(x)),askin,0);}
  const hr=ar*(id===1?1.96:id===10?1.12:id===7?1.6:1.15);
  egg([tip,AY,.045],[hr*1.03,hr,hr*.80],hand,F,id===10?1:0);
- if([0,1,3,7].includes(id))for(let k=-1;k<=1;k++)tube([[tip,AY+k*hr*.4,.055],[tip+s*hr,AY+k*hr*.8,.05],[tip+s*hr*(k===0?1.96:1.67),AY+k*hr*1.18,.054]],[hr*.33,hr*.29,hr*.24],hand,F,0,14);
+ if([0,1,3,7,12,14].includes(id))for(let k=-1;k<=1;k++)tube([[tip,AY+k*hr*.4,.055],[tip+s*hr,AY+k*hr*.8,.05],[tip+s*hr*(k===0?1.96:1.67),AY+k*hr*1.18,.054]],[hr*.33,hr*.29,hr*.24],hand,F,0,14);
  tube([[lx,leg+.18,0],[lx,leg*.77,0],[lx+(id===8?s*.14:0),leg*.36,0],[lx,.065,0]],[lr*1.09,lr,lr*.88,lr*.76,lr*.8],id===7?'#15132c':id===0?'#e42f32':id===3?'#ca3933':baseCol,lskin,id===6?1:0,40);
  if(id===0)egg([lx,.20,.005],[.088,.185,.088],shoe,K,0,0,.44);
  const foot=id===2?.245:id===7?.141:id===0?.114:Math.min(lr*1.28,gap*.95);
@@ -1768,6 +1779,17 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  }
  let fz=depth*Math.sqrt(Math.max(.1,1-(ey/ry)**2))*(1-taper*ey/ry);
  const hc=[0,HY,0];
+ if(id===12){
+ const beads=['#421b26','#fa7212','#475422','#ffecd2','#8bc5cc','#c22b17','#ffba11','#95422a','#feb235','#f6e9c3'];
+ for(let j=0;j<10;j++){let t=pi*(.04+.92*j/9);egg([-.66*Math.cos(t),AY+.575+.656*Math.sin(t),.045],[.111,.115,.11],beads[j],'Head')}
+ egg([0,HY,.272],[.154,.138,.085],'#d4de57');fz=.357;
+ for(let j=0;j<5;j++){let t=j*TAU/5;egg([.064*Math.sin(t),CY+.49+.064*Math.cos(t),.17],[.05,.1,.04],'#592c45','Head',0,-t)}
+ }
+ if(id===13){egg(hc,[.173,.16,.168],'#108ac6');fz=.17;for(let j=-1;j<=1;j++)egg([.08*j,HY+.126,0],[.042,.063,.042],'#179feb')}
+ if(id===14){egg([0,CY,0],[.68,.268,.331],body,trunk);fz=.338;egg([0,CY+.66,0],[.223,.12,.2],red);egg([0,CY+.8,0],[.15,.15,.13],'#11baba');for(let j=-1;j<=1;j++)tube([[0,CY+.83,0],[j*.1,CY+.95,0],[j*.122,CY+1.055,0]],[.035,.026],'#11baba')}
+ if(id===15){egg([0,HY,depth-.032],[.205,.195,.113],'#ff456e');fz=depth+.084;for(let j=0;j<8;j++){let t=j*TAU/8;egg([.2*Math.cos(t),HY+.20*Math.sin(t),depth-.04],[.066,.022,.025],'#16214a','Head',0,t)}}
+ if(id>=12)egg([0,HY-(id===12?.052:.077),fz],[.037,.011,.012],id===14?milk:ink)
+
  if(id===0){egg([-.10,CY+ry+.029,0],[.233,.042,.205],'#458523','Head',0,.28);egg([-.115,CY+ry+.118,0],[.155,.121,.145],'#96c72d','Head',0,.28,.73,.24);}
  if(id===1){for(let i=-1;i<=1;i++)egg([i*.11,CY+ry-.018,0],[.087,.12+.065*(1-Math.abs(i)),.086],i===0?'#ff5d38':'#5849ff','Head',0,-i*.34);}
  if(id===2){egg(hc,[.375,.32,.30],light,'Head',0,0,.84);fz=.302;for(let k=0;k<3;k++)egg([-.17+.17*k,HY+.245,0],[.097,.14+.056*(k===1),.10],k===1?yellow:body,'Head',0,.43-.42*k);}
@@ -1781,10 +1803,10 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  if(id===9){egg(hc,[.26,.27,.20],'#ffb221');fz=.206;for(let k=0;k<9;k++){const a=k*TAU/9;egg([.343*Math.cos(a),HY+.34*Math.sin(a),-.054],[.249,.122,.117],k%3===0?'#fa4520':'#ff7426','Head',0,a,.91);}}
  if(id===10){egg([0,HY,fz-.013],[.268,.151,.084],'#ec4b68');fz+=.075;for(const s of [-1,1])egg([s*.177,HY-.036,fz-.015],[.064,.062,.04],'#ff3442');}
  if(id===11){for(let k=-3;k<=3;k++){const a=.37*k,tip=[.54*Math.sin(a),CY+.76*Math.cos(a)+.13,0];tube([[.27*Math.sin(a),CY+.4*Math.cos(a),0],[.43*Math.sin(a),CY+.62*Math.cos(a),.06],tip],[.058,.037,.031],body);egg(tip,[.081,.083,.083],k%2?'#7cf2cb':'#fdda19');}}
- const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.075,.035,0,.01],[2,.097,.032,.006,-.007],[2,.103,.064,-.01,.013]][id];
+ const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.075,.035,0,.01],[2,.097,.032,.006,-.007],[2,.103,.064,-.01,.013],[2,.051,.016,0,0],[2,.043,.022,0,.004],[2,.103,.043,.008,0],[2,.063,.048,.006,.002]][id];
  for(let i=0;i<count;i++){
  const x=sep*(count===3?i-1:2*i-1),y=HY+(id===3?.027*Math.sin(5*i):0),z=fz-.5*fz*(x/(id===8?.29:rx))**2+(id===0?.065:id===6?.047:.003);
- const white=[0,2,3,6,7,8,11].includes(id),q=white?er*.51:er;
+ const white=[0,2,3,6,7,8,11,14,15].includes(id),q=white?er*.51:er;
  if(white)egg([x,y,z],[er,er*1.1,er*.75],milk);
  egg([x+gx,y+gy,z+(white?er*.62:0)],[q,q*1.1,q*.76],id===4?'#117587':ink);
  egg([x+gx-q*.27,y+gy+q*.37,z+(white?er*.62:0)+q*.64],[q*.171,q*.181,q*.14],'#fffef4');
@@ -1823,14 +1845,14 @@ async function mokaCaptureExample(av,spec){
 }
 function mokaInstallExampleGallery(){
  const panel=document.createElement('section');panel.style.cssText='position:fixed;inset:0;z-index:99999;background:#f8f4ee;overflow:auto;padding:32px;font-family:system-ui;color:#23382f';
- const title=document.createElement('h1');title.textContent='또 다른 나 · 열두 가지 몸짓';panel.append(title);
- const button=document.createElement('button');button.textContent='12개 캐릭터 제작';button.style.cssText='padding:12px 20px;background:#23382f;color:white;border-radius:12px;border:0;font-weight:700';panel.append(button);
+ const title=document.createElement('h1');title.textContent='또 다른 나 · 열여섯 가지 몸짓';panel.append(title);
+ const button=document.createElement('button');button.textContent='16개 캐릭터 제작';button.style.cssText='padding:12px 20px;background:#23382f;color:white;border-radius:12px;border:0;font-weight:700';panel.append(button);
  const status=document.createElement('p');status.setAttribute('role','status');panel.append(status);
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(254px,1fr));gap:18px';panel.append(grid);
  button.addEventListener('click',async()=>{
-  button.disabled=true;grid.replaceChildren();let ok=0; const atlas=document.createElement('canvas');atlas.width=2560;atlas.height=1920;const atlasCtx=atlas.getContext('2d');
+  button.disabled=true;grid.replaceChildren();let ok=0; const atlas=document.createElement('canvas');atlas.width=2560;atlas.height=2560;const atlasCtx=atlas.getContext('2d');
   for(let i=0;i<mokaExampleSpecs.length;i++){
-   const spec=mokaExampleSpecs[i];status.textContent=(i+1)+' / 12 · '+spec[0];
+   const spec=mokaExampleSpecs[i];status.textContent=(i+1)+' / 16 · '+spec[0];
    try{
     const av=mokaMakeExample(spec);const blob=await mokaCaptureExample(av,spec);if(!blob)throw Error('PNG 저장 실패');
     const id=String(i+1).padStart(2,'0');const link=document.createElement('a');link.id='moka-example-download-'+id;link.download='MOKA-'+id+'.png';link.href=URL.createObjectURL(blob);link.setAttribute('aria-label',id+' '+spec[0]+' PNG');
@@ -1841,7 +1863,7 @@ function mokaInstallExampleGallery(){
    mokaExampleFinish(displayAvatar(),ui('finish').value);
    await new Promise(r=>setTimeout(r,50));
   }
-  const bundle=await new Promise(resolve=>atlas.toBlob(resolve,'image/png'));const all=document.createElement('a');all.id='moka-atlas-download';all.download='MOKA-studio-final.png';all.href=URL.createObjectURL(bundle);all.textContent='12종 투명 이미지 저장';all.style.cssText='display:inline-block;padding:14px 20px;background:#24614b;color:white;border-radius:10px;margin:12px;text-decoration:none;font-weight:700';status.replaceChildren(document.createTextNode(ok+' / 12 완료 '),all);button.disabled=false;
+  const bundle=await new Promise(resolve=>atlas.toBlob(resolve,'image/png'));const all=document.createElement('a');all.id='moka-atlas-download';all.download='MOKA-studio-sixteen.png';all.href=URL.createObjectURL(bundle);all.textContent='16종 투명 이미지 저장';all.style.cssText='display:inline-block;padding:14px 20px;background:#24614b;color:white;border-radius:10px;margin:12px;text-decoration:none;font-weight:700';status.replaceChildren(document.createTextNode(ok+' / 16 완료 '),all);button.disabled=false;
  });document.body.append(panel);button.click();
 }
 
