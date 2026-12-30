@@ -439,5 +439,67 @@ gallery.href='?examples=1';gallery.target='_blank';gallery.rel='noopener';galler
 show(0)
 })()
 </script>
+<script>
+(()=>{
+ const panel=document.querySelector('#workspace')
+ const exportBtn=document.createElement('button')
+ exportBtn.type='button';exportBtn.textContent='화면 저장';exportBtn.id='save-studio-view'
+ exportBtn.title='도구와 캐릭터가 함께 보이는 수업 화면 저장'
+ document.querySelector('.garden-tools').prepend(exportBtn)
+ const pose=document.querySelector('#pose')
+ function updatePose(){pose.style.background=pose.value==='artwork'?'#d6ece1':''}
+ pose.addEventListener('change',updatePose)
+ window.addEventListener('load',updatePose)
+ document.querySelector('#brush-rail').addEventListener('click',()=>requestAnimationFrame(updatePose))
+ exportBtn.onclick=async()=>{
+ const old=exportBtn.textContent
+ exportBtn.disabled=true;exportBtn.textContent='저장 중'
+ try{
+ await document.fonts.ready
+ const canvas=panel.querySelector('#viewport canvas')
+ const picture=await new Promise(resolve=>requestAnimationFrame(()=>resolve(canvas.toDataURL())))
+ const rect=panel.getBoundingClientRect(),W=Math.ceil(rect.width)+24,H=Math.ceil(rect.height)+24
+ const clone=panel.cloneNode(true),src=[panel,...panel.querySelectorAll('*')],dest=[clone,...clone.querySelectorAll('*')]
+ for(let i=0;i<src.length;i++){
+ const a=src[i],b=dest[i],style=getComputedStyle(a)
+ if(style.display==='none'||a.hidden){b.style.display='none';continue}
+ b.style.cssText=Array.from(style,k=>k+':'+style.getPropertyValue(k)).join(';')
+ if(a.matches('button,legend,.brush-symmetry,.part-settings label,#stage-label,.moka-tabs button,.custom-paint,summary')){b.style.whiteSpace='nowrap';b.style.width='auto';b.style.minWidth='0';b.style.fontSize=(parseFloat(style.fontSize)*.95)+'px'}
+ if(a.matches('[data-tool],.colors button,.control-actions button'))b.style.width=style.width
+ if(a.matches('legend,.part-settings label,.brush-symmetry'))b.style.width='max-content'
+ if(a.matches('input[type="checkbox"],input[type="radio"]'))b.style.appearance='auto'
+ if(a.matches('.stage-toolbar button'))b.style.paddingInline='3px'
+ if(a.matches('.studio-meta'))b.style.flexWrap='nowrap'
+ b.style.transition='none';b.style.animation='none'
+ if(a===canvas){const im=document.createElement('img');im.src=picture;im.style.cssText=b.style.cssText;b.replaceWith(im)}
+ if(a.matches('select'))Array.from(b.options).forEach((o,k)=>o.toggleAttribute('selected',k===a.selectedIndex))
+ if(a.matches('input')){b.setAttribute('value',a.value);b.toggleAttribute('checked',a.checked)}
+ if(a.scrollTop&&a.matches('.control-panel'))b.firstElementChild.style.marginTop=-a.scrollTop+'px'
+ }
+ clone.style.margin='12px';clone.style.width=rect.width+'px';clone.style.height=rect.height+'px'
+ const xml='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><rect width="100%" height="100%" fill="#e1eee8"/><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(clone)+'</foreignObject></svg>'
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode()
+ const out=document.createElement('canvas');out.width=W*1.5;out.height=H*1.5;out.getContext('2d').drawImage(img,0,0,out.width,out.height)
+ const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.89))
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOKA-workshop-'+Date.now()+'.jpg'
+ const dialog=document.createElement('dialog');dialog.style.cssText='border:none;border-radius:20px;padding:16px;max-width:94vw;background:white;text-align:center'
+ const preview=new Image();preview.src=a.href;preview.style.cssText='display:block;max-width:85vw;max-height:70vh;margin-bottom:16px'
+ a.textContent='수업 화면 저장';a.className='primary';a.style.cssText='display:inline-block;background:#245d4c;color:white;padding:10px 20px;border-radius:10px;text-decoration:none'
+ const close=document.createElement('button');close.textContent='닫기';close.className='secondary';close.style.marginLeft='12px';close.onclick=()=>dialog.close()
+ dialog.append(preview,a,close);document.body.append(dialog);dialog.onclose=()=>{URL.revokeObjectURL(a.href);dialog.remove()};dialog.showModal()
+ }catch(e){console.error(e);exportBtn.title=e.message;exportBtn.textContent='저장 실패';setTimeout(()=>exportBtn.textContent=old,8000)}
+ finally{exportBtn.disabled=false;if(exportBtn.textContent==='저장 중')exportBtn.textContent=old}
+ }
+})()
+</script>
+<style>
+#save-studio-view{background:white;border:1px solid #cadaD1;padding:8px 10px;border-radius:12px;color:#265e50;font-size:12px;white-space:nowrap}
+.sculpt-mode #pose{font-weight:600}
+.sculpt-mode .tool-rail button{white-space:nowrap}
+@media(min-width:651px) and (max-width:970px){.sculpt-mode .tool-rail button{font-size:10.6px}}
+body:not(:has(.workspace.sculpt-mode)) #save-studio-view{display:none}
+@media(min-width:651px) and (max-width:970px){.sculpt-mode .tool-rail button{font-size:11px}.sculpt-mode .tool-rail button:last-child{font-size:10px}.sculpt-mode .viewport{inset:55px 0 53px}}
+@media(max-width:1100px){body:has(.sculpt-mode) .masthead{flex-wrap:wrap;gap:5px}}
+</style>
 </body>
 </html>
