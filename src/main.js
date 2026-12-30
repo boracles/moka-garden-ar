@@ -186,7 +186,7 @@ function frameModel(model,front=false,rear=false) {
   const bounds=new THREE.Box3();
   for (const item of [].concat(model)) {
     item.updateMatrixWorld(true);
-    bounds.expandByObject(item);
+    bounds.expandByObject(item,!!item.userData.studioBody);
   }
   if (bounds.isEmpty()) return;
   const center=bounds.getCenter(new THREE.Vector3());
@@ -1798,7 +1798,7 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const attr=(name,array,n)=>g.setAttribute(name,new THREE.BufferAttribute(array,n));
  attr('position',new Float32Array(verts),3);attr('color',new Float32Array(cols),3);attr('skinIndex',new Uint16Array(keys),4);attr('skinWeight',new Float32Array(weights),4);attr('mokaPile',new Float32Array(fuzz),1);
  g.setIndex(faces);g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox();M.geometry.dispose();M.geometry=g;M.boundingBox=null;M.boundingSphere=null;M.bind(M.skeleton);M.skeleton.update();
- mokaExampleFinish(av,spec[3]);av.artPose=pose;if(posed)applyPose(av,pose);mokaFurSync(av,spec[3],true);return av;
+ mokaExampleFinish(av,spec[3]);av.model.userData.studioBody=true;av.artPose=pose;if(posed)applyPose(av,pose);mokaFurSync(av,spec[3],true);return av;
 }
 function mokaExampleFinish(av,finish){
  setFinish(finish.startsWith('fur')?'velvet':finish==='glass'?'pearl':finish);
@@ -1846,4 +1846,4 @@ function mokaInstallExampleGallery(){
 }
 
 if(params.get('examples')==='1')mokaInstallExampleGallery();
-if(params.has('design')){const index=Number(params.get('design'))-1;if(mokaExampleSpecs[index]){const spec=mokaExampleSpecs[index];mokaMakeExample(spec,avatar,false);bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();ui('finish').value=spec[3];frameModel(avatar.model,true);refreshEditor();ui("pose").add(new Option("작품 자세","artwork"));ui("pose").value="artwork";applyPose(avatar,avatar.artPose);}}
+if(params.has('design')){const index=Number(params.get('design'))-1;if(mokaExampleSpecs[index]){const spec=mokaExampleSpecs[index];mokaMakeExample(spec,avatar,false);bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();ui('finish').value=spec[3];frameModel(avatar.model,true);refreshEditor();ui("pose").add(new Option("작품 자세","artwork"));ui("pose").value="artwork";applyPose(avatar,avatar.artPose);if(renderer){renderer.toneMappingExposure=.84;scene.environmentIntensity=.48;orbit.minZoom=.32;frameModel(avatar.model,true);}}}
