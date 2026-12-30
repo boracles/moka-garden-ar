@@ -1831,20 +1831,20 @@ function mokaInstallExampleGallery(){
  const status=document.createElement('p');status.setAttribute('role','status');panel.append(status);
  const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px';panel.append(grid);
  button.addEventListener('click',async()=>{
-  button.disabled=true;grid.replaceChildren();let ok=0;
+  button.disabled=true;grid.replaceChildren();let ok=0; const atlas=document.createElement('canvas');atlas.width=1600;atlas.height=1200;const atlasCtx=atlas.getContext('2d');
   for(let i=0;i<mokaExampleSpecs.length;i++){
    const spec=mokaExampleSpecs[i];status.textContent=(i+1)+' / 12 · '+spec[0];
    try{
     const av=mokaMakeExample(spec);const blob=await mokaCaptureExample(av,spec);if(!blob)throw Error('PNG 저장 실패');
     const id=String(i+1).padStart(2,'0');const link=document.createElement('a');link.id='moka-example-download-'+id;link.download='MOKA-'+id+'.png';link.href=URL.createObjectURL(blob);link.setAttribute('aria-label',id+' '+spec[0]+' PNG');
     link.style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:#23382f;background:#fff;border-radius:16px;padding:14px;font-weight:700;text-align:center';
-    const img=document.createElement('img');img.src=link.href;img.alt=spec[0];img.style.cssText='width:100%;height:215px;object-fit:contain';link.append(img,document.createTextNode(spec[0]+' · PNG'));grid.append(link);ok++;
+    const img=document.createElement('img');img.src=link.href;img.alt=spec[0];img.style.cssText='width:100%;height:215px;object-fit:contain';link.append(img,document.createTextNode(spec[0]+' · PNG'));grid.append(link);ok++;const bitmap=await createImageBitmap(blob);const aScale=Math.min(376/bitmap.width,376/bitmap.height),aw=bitmap.width*aScale,ah=bitmap.height*aScale;atlasCtx.drawImage(bitmap,(i%4)*400+(400-aw)/2,Math.floor(i/4)*400+(400-ah)/2,aw,ah);bitmap.close();
     mokaFurSync(av,'clay',true);av.model.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
    }catch(err){const e=document.createElement('p');e.textContent=spec[0]+' · '+err.message;grid.append(e);console.error(err)}
    mokaExampleFinish(displayAvatar(),ui('finish').value);
    await new Promise(r=>setTimeout(r,50));
   }
-  status.textContent=ok+' / 12 완료 · 캐릭터를 클릭하면 투명 PNG 저장';button.disabled=false;
+  const bundle=await new Promise(resolve=>atlas.toBlob(resolve,'image/png'));const all=document.createElement('a');all.id='moka-atlas-download';all.download='MOKA-all-12.png';all.href=URL.createObjectURL(bundle);all.textContent='12개 투명 PNG 한 번에 저장';all.style.cssText='display:inline-block;padding:14px 20px;background:#24614b;color:white;border-radius:10px;margin:12px;text-decoration:none;font-weight:700';status.replaceChildren(document.createTextNode(ok+' / 12 완료 '),all);button.disabled=false;
  });document.body.append(panel);
 }
 
