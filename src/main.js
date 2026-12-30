@@ -636,7 +636,7 @@ function updateBrushHint() {
     face:ui('face-shape').value==='face-raised'?'원하는 얼굴 형태를 볼록하게 빚기':'점토에 원하는 얼굴 형태 직접 새기기',
     tint:'누른 곳부터 색이 스며들게',
   };
-  ui('stage-hint').textContent=hints[tool]+' · 빈 곳은 끌어서 돌리기';
+  ui('stage-hint').textContent=hints[tool]+(navigator.maxTouchPoints>0?' · 두 손가락으로 확대·축소·이동':' · 빈 곳은 끌어서 돌리기');
 }
 
 function selectTool(value) {
@@ -910,11 +910,97 @@ if (renderer) {
     }
   }
   symmetry.addEventListener('change',()=>positionCursors([]));
-  canvas.addEventListener('pointerdown',event=>{
+  // Keep editor touch streams separate from OrbitControls, including the
+  // last finger after a pinch. A tap commits on release, a drag after slop.
+  const fingers=new Map();
+  let pending=null, navigating=false, turning=false;
+  canvas.style.touchAction='none';
+  function pair() {
+    const [a,b]=fingers.values();
+    return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
+      span:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+  }
+  function navigate(from,to) {
+    const rect=canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    // Preserve the world point beneath the moving midpoint at any view angle.
+    const world=p=>new THREE.Vector3(2*(p.x-rect.left)/rect.width-1,
+      1-2*(p.y-rect.top)/rect.height,0).unproject(camera);
+    camera.updateMatrixWorld();
+    const anchor=world(from);
+    if (from.span>8 && to.span>8) {
+      camera.zoom=THREE.MathUtils.clamp(camera.zoom*to.span/from.span,orbit.minZoom,orbit.maxZoom);
+      camera.updateProjectionMatrix();
+    }
+    const offset=anchor.sub(world(to));
+    camera.position.add(offset);
+    orbit.target.add(offset);
+    camera.updateMatrixWorld();
+  }
+  function editorTouch(e) {
+    if (e.pointerType!=='touch') return;
+    const id=e.pointerId, down=e.type==='pointerdown';
+    const editing=step==='make'&&!showingExample;
+    if (down ? !editing : !fingers.has(id)) return;
+    e.stopImmediatePropagation();
+    if (e.cancelable) e.preventDefault();
+    if (down) {
+      canvas.setPointerCapture(id);
+      fingers.set(id,e);
+      if (fingers.size===1) {
+        pending=e;
+        navigating=!!(brush||stamping||transientOrbit!==null);
+      } else {
+        pending=null;
+        navigating=true;
+        turning=false;
+        const first=fingers.values().next().value;
+        finishBrush(first);
+        positionCursors([]);
+        stopPreview();
+      }
+      return;
+    }
+    if (!editing) { pending=null; navigating=true; turning=false; }
+    if (e.type==='pointermove') {
+      const previous=fingers.get(id);
+      const before=fingers.size===2 ? pair() : null;
+      fingers.set(id,e);
+      if (navigating) {
+        if (editing && before) navigate(before,pair());
+        return;
+      }
+      if (pending) {
+        if (Math.hypot(e.clientX-pending.clientX,e.clientY-pending.clientY)<6) return;
+        startStroke(pending);
+        pending=null;
+      }
+      if (turning) {
+        const speed=2*Math.PI/Math.max(1,canvas.clientHeight);
+        const view=new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target));
+        view.theta-=(e.clientX-previous.clientX)*speed;
+        view.phi=THREE.MathUtils.clamp(view.phi-(e.clientY-previous.clientY)*speed,orbit.minPolarAngle,orbit.maxPolarAngle);
+        camera.position.setFromSpherical(view).add(orbit.target);
+        orbit.update();
+      } else moveStroke(e);
+      return;
+    }
+    fingers.delete(id);
+    if (pending && !navigating && e.type==='pointerup') startStroke(pending);
+    pending=null;
+    finishBrush(e);
+    if (!fingers.size) navigating=turning=false;
+  }
+  for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
+    canvas.addEventListener(type,editorTouch,{capture:true,passive:false});
+  canvas.addEventListener('pointerdown',startStroke,true);
+  canvas.addEventListener('pointermove',moveStroke);
+  function startStroke(event) {
     if (step!=='make'||showingExample||brush||stamping||transientOrbit!==null||event.button>0) return;
     stopPreview();
     const hit=intersect(event);
     if (!hit) {
+      if (event.pointerType==='touch') { turning=true; positionCursors([]); return; }
       transientOrbit=event.pointerId;
       orbit.enabled=true;
       positionCursors([]);
@@ -944,13 +1030,13 @@ if (renderer) {
     if (tool==='decor') {
       const decor=stampDecor(brushHits(hit));
       if (!decor.length) return;
-      canvas.setPointerCapture(event.pointerId);
+      if (event.pointerType!=='touch') canvas.setPointerCapture(event.pointerId);
       stamping={id:event.pointerId,decor,last:hit.point.clone(),gap:radius()*1.6,single:tool==='face'};
       return;
     }
     clayFusionJobs.delete(avatar.model);
     showClaySources(avatar.model,true);
-    canvas.setPointerCapture(event.pointerId);
+    if (event.pointerType!=='touch') canvas.setPointerCapture(event.pointerId);
     brush={
       id:event.pointerId,x:event.clientX,y:event.clientY,changes:new Map(),
       tool:tool==='face'?(ui('face-shape').value==='face-raised'?'pull':'push'):tool==='sculpt'?ui('sculpt-direction-in').checked?'push':'pull':tool,
@@ -971,8 +1057,8 @@ if (renderer) {
       canvas.classList.add('grabbing-clay');
     }
     if (tool==='paint'||tool==='face') makeMark(hits,tool==='face'?9:1);
-  },true);
-  canvas.addEventListener('pointermove',event=>{
+  }
+  function moveStroke(event) {
     if (step!=='make'||showingExample||transientOrbit!==null) return;
     if (brush?.grab) {
       if (event.pointerId!==brush.id) return;
@@ -997,7 +1083,7 @@ if (renderer) {
     brush.y=event.clientY;
     if (!hits.length) return;
     makeMark(hits,distance);
-  });
+  }
   function finishBrush(event) {
     if (transientOrbit===event.pointerId) {
       transientOrbit=null;
