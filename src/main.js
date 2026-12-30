@@ -692,8 +692,8 @@ function mokaRoundedShape(form,base){
  return out;
 }
 
-function mokaProportions(out){
- const val=id=>Number(document.getElementById(id)?.value??100)/100;
+function mokaProportions(out,values=null){
+ const val=id=>Number(values?.[id]??document.getElementById(id)?.value??100)/100;
  const arm=val('body-arm-length'),leg=val('body-leg-length'),head=val('body-head-size'),torso=val('body-width');
  for(let i=0;i<out.length;i+=3){
   const x=out[i],y=out[i+1],z=out[i+2],a=Math.abs(x),sign=Math.sign(x);
@@ -1499,7 +1499,7 @@ function mokaFurSync(av,mode,force=false){
  if(!force&&st?.host===host&&st.mode===mode){if(st.pending!==key){st.pending=key;st.changed=performance.now();return;}if(performance.now()-st.changed<170)return;}
  if(st){st.hair.removeFromParent();st.hair.geometry.dispose();}
  let rng=73819; const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
- const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?34000:42000;
+ const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?62000:55000;
  const vp=[],vc=[],vn=[],vi=[],vw=[];
  const attr=(id,a)=>[a.getX(id),a.getY(id),a.getZ(id)];
  const len=v=>Math.hypot(...v)||1,unit=v=>{let l=len(v);return v.map(x=>x/l);};
@@ -1517,7 +1517,7 @@ function mokaFurSync(av,mode,force=false){
   const axis=Math.abs(normal[1])>.85?[1,0,0]:[0,1,0],a=unit(cross(normal,axis)),b=unit(cross(normal,a));
   const angle=rand()*Math.PI*2,side=add(a,b,Math.tan(angle*.5)*.2),side2=unit(cross(normal,side));
   const dir=unit(add(add(normal,a,(rand()-.5)*.42),b,(rand()-.5)*.42));
-  const length=(mode==='furLong'?.028:.014)*(0.65+rand()*.75),width=(mode==='furLong'?.0023:.0019)*(0.8+rand()*.4);
+  const length=(mode==='furLong'?.065:.021)*(0.65+rand()*.75),width=(mode==='furLong'?.0020:.0017)*(0.8+rand()*.4);
   const tip=add(pos,dir,length),tone=.96+rand()*.12,rootCol=col.map(x=>x*.90),tipCol=col.map(x=>Math.min(1,x*tone+.012));
   const skin=ids[ww.indexOf(Math.max(...ww))];
   for(const s of [unit(side),side2]){emit(add(pos,s,-width),rootCol,skin,normal);emit(add(pos,s,width),rootCol,skin,normal);emit(tip,tipCol,skin,normal);}
@@ -1675,3 +1675,105 @@ updateMotionButtons();
 updateAbilities();
 if (publicMode) openPublicViewer();
 else if (params.get('qr')==='1') openMarkerPrint();
+
+
+const mokaExampleSpecs=[
+["긴 팔 · 기지개","tower",[157,100,100,85],"furLong","#e95136","#f9a77b","gradient","cheer",.75,[],1.0],
+["큰 손 · 인사","pebble",[105,78,107,108],"glossy","#ffd33c","#ff6b37","bands","wave",.85,[["hands","paddle@1.50"]],1.4],
+["큰 발 · 성큼 걷기","seed",[85,115,89,87],"velvet","#8260df","#b0dd45","bands",{ThighL:[-.42,0,-.14],ShinL:[.45,0,0],ThighR:[.35,0,.14],UpperArmL:[0,0,-.95],UpperArmR:[0,0,.75]},2,[["feet","flat@1.5"]],.8],
+["넓은 몸 · 활짝 펼치기","round",[114,80,88,135],"fur","#ff80ab","#682abd","split","rest",.4,[],.75],
+["큰 머리 · 고개 갸웃","seed",[75,82,138,81],"glass","#1bcba4","#f3e6ff","gradient","tilt",1.15,[],1.25],
+["큰 귀 · 귀 기울이기","asym",[87,89,105,94],"pearl","#f6af48","#ffedb4","gradient","tilt",1.5,[["ears","fan@1.8"]],.95],
+["굵은 다리 · 쪼그려 앉기","round",[85,84,84,120],"clay","#b64826","#f8b257","spots",{ThighL:[-.43,0,-.12],ThighR:[-.43,0,.12],ShinL:[.53,0,0],ShinR:[.53,0,0],UpperArmL:[0,0,-.9],UpperArmR:[0,0,.9]},1.1,[],1.0],
+["긴 다리 · 큰 걸음","tower",[82,148,85,81],"glossy","#2648c6","#f9df4a","stripes",{ThighL:[-.35,0,-.07],ShinL:[.18,0,0],ThighR:[.34,0,.13],ShinR:[.23,0,0],UpperArmL:[0,0,-1.09],UpperArmR:[0,0,.82]},2.1,[],.85],
+["길게 뻗은 꼬리 · 돌아보기","wavy",[86,99,105,90],"dreamy","#1b8f91","#b0e9cf","gradient",{UpperArmL:[0,0,-.7],UpperArmR:[0,0,.72],Head:[0,.35,.05],Spine:[0,-.2,0]},2.8,[["tail","clay@1.45"]],.85],
+["꽃봉오리 머리 · 까딱","pebble",[80,94,84,85],"clay","#245abd","#d6e79a","bands","tilt",1.0,[["headShape","cloud@1.15"]],1.25],
+["포근한 몸 · 포옹","round",[83,80,104,128],"furLong","#ef6c91","#fbd5a2","gradient",{UpperArmL:[-.8,0,-.68],ForearmL:[0,0,.88],UpperArmR:[-.8,0,.68],ForearmR:[0,0,-.88],Head:[0,0,-.1]},.75,[],.9],
+["울퉁불퉁 몸 · 만세","wavy",[112,105,114,100],"pearl","#9239d5","#31d8bd","spots","cheer",.7,[],1.1],
+];
+function mokaExamplePaint(mesh,spec,accent=false){
+ const g=mesh.geometry,p=g.getAttribute('position'),c=g.getAttribute('color'); if(!c)return;
+ const a=new THREE.Color(spec[4]),b=new THREE.Color(spec[5]),out=c.array.slice(),mix=a.clone();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);let f=0;
+ if(accent)f=.95;
+ else if(spec[6]==='gradient')f=Math.max(0,Math.min(1,.10+.72*(y/2.3)+.15*Math.sin(x*2.4+z*2.3)));
+ else if(spec[6]==='bands')f=(y<.48||Math.abs(x)>.64)?1:.05;
+ else if(spec[6]==='split')f=.5+.5*Math.tanh((x+.17*Math.sin(y*5)+.08)*16);
+ else if(spec[6]==='spots')f=Math.sin(x*16+y*9)*Math.cos(y*15-z*12)*Math.sin(z*19+x*5)>.52?.88:.025;
+ else if(spec[6]==='stripes')f=.5+.5*Math.tanh(5*Math.sin(y*12+x*4+z*6));
+ mix.copy(a).lerp(b,f);out[i*3]=mix.r;out[i*3+1]=mix.g;out[i*3+2]=mix.b;
+ }restoreBrushAttribute(mesh,'color',out);
+}
+function mokaExampleFinish(av,finish){
+ setFinish(finish.startsWith('fur')?'velvet':finish==='glass'?'pearl':finish);
+ const mat=av.bodyMesh.material;Object.assign(mat,finish==='glass'?{transmission:.52,thickness:.34,ior:1.38,roughness:.2,clearcoat:1,iridescence:.45}:{transmission:0,thickness:0,ior:1.5});mat.needsUpdate=true;
+}
+function mokaExampleFace(av,spec){
+ const host=av.parts.get('headShape')?.[0]??av.bodyMesh;
+ av.model.updateMatrixWorld(true);host.skeleton?.update();
+ const bb=new THREE.Box3().setFromObject(host,true),size=bb.getSize(new THREE.Vector3());
+ const center=bb.getCenter(new THREE.Vector3());
+ let y=host===av.bodyMesh?bb.max.y-Math.min(.22,size.y*.12):center.y+.03;
+ let x=center.x,spacing=Math.min(.15,size.x*.095);
+ const stamp=(xx,yy,shape,size,color)=>{
+  const ray=new THREE.Raycaster(new THREE.Vector3(xx,yy,5),new THREE.Vector3(0,0,-1));
+  const hit=ray.intersectObject(host,false)[0];if(hit)av.addDecor(hit,{shape,size,color});
+ };
+ const scale=spec[10];
+ stamp(x-spacing,y,'eye',scale,'#231e2d');stamp(x+spacing,y+(spec[1]==='asym'?.025:0),'eye',scale,'#231e2d');
+ if(spec[0].includes('인사')||spec[0].includes('만세'))stamp(x,y-.13,'face-smile',.65,'#57253e');
+ if(spec[0].includes('쪼그려'))stamp(x,y-.13,'face-o',.65,'#57253e');
+}
+function mokaMakeExample(spec){
+ const av=createAvatar();
+ const ids=['body-arm-length','body-leg-length','body-head-size','body-width'];
+ const props=Object.fromEntries(ids.map((id,i)=>[id,spec[2][i]]));
+ const out=mokaProportions(mokaRoundedShape(spec[1],av.bodyMesh.geometry.getAttribute('position').array),props);
+ restoreBrushAttribute(av.bodyMesh,'position',out);
+ mokaExamplePaint(av.bodyMesh,spec);
+ for(const [kind,choice] of spec[9]){av.addPart(kind,{shape:choice});for(const o of av.parts.get(kind)??[])mokaExamplePaint(o,spec,true);}
+ mokaExampleFace(av,spec);
+ mokaExampleFinish(av,spec[3]);applyPose(av,spec[7]);mokaFurSync(av,spec[3],true);return av;
+}
+async function mokaCaptureExample(av,spec){
+ const art=new THREE.Scene();art.environment=scene.environment;
+ for(const child of scene.children)if(child.isLight)art.add(child.clone());
+ art.add(av.model);art.updateMatrixWorld(true);av.model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
+ const bb=new THREE.Box3().setFromObject(av.model,true),center=bb.getCenter(new THREE.Vector3()),size=bb.getSize(new THREE.Vector3()),r=Math.max(size.x,size.y,size.z)*.68;
+ const cam=new THREE.OrthographicCamera(-r,r,r,-r,.1,30);cam.position.copy(center).add(new THREE.Vector3(spec[8],.25,6));cam.lookAt(center);
+ const pixel=renderer.getPixelRatio(),ow=renderer.domElement.width/pixel,oh=renderer.domElement.height/pixel;
+ let frame=document.createElement('canvas');frame.width=600;frame.height=600;const ctx=frame.getContext('2d',{willReadFrequently:true});
+ try{renderer.setPixelRatio(1);renderer.setSize(600,600,false);renderer.render(art,cam);ctx.drawImage(renderer.domElement,0,0);}
+ finally{renderer.setSize(ow,oh,false);renderer.setPixelRatio(pixel);art.remove(av.model);}
+ const data=ctx.getImageData(0,0,600,600).data;let x0=600,y0=600,x1=-1,y1=-1;
+ for(let y=0;y<600;y++)for(let x=0;x<600;x++)if(data[(y*600+x)*4+3]>5){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+ if(x1<0)throw Error('캐릭터 렌더링이 비어 있어요');
+ const w=x1-x0+1,h=y1-y0+1,pad=12,s=Math.min(1,480/Math.max(w,h));const crop=document.createElement('canvas');crop.width=Math.ceil(w*s)+pad*2;crop.height=Math.ceil(h*s)+pad*2;
+ crop.getContext('2d').drawImage(frame,x0,y0,w,h,pad,pad,w*s,h*s);
+ return new Promise(resolve=>crop.toBlob(resolve,'image/png'));
+}
+function mokaInstallExampleGallery(){
+ const panel=document.createElement('section');panel.style.cssText='position:fixed;inset:0;z-index:99999;background:#f8f4ee;overflow:auto;padding:32px;font-family:system-ui;color:#23382f';
+ const title=document.createElement('h1');title.textContent='또 다른 나 · 12가지 몸과 움직임';panel.append(title);
+ const button=document.createElement('button');button.textContent='12개 캐릭터 제작';button.style.cssText='padding:12px 20px;background:#23382f;color:white;border-radius:12px;border:0;font-weight:700';panel.append(button);
+ const status=document.createElement('p');status.setAttribute('role','status');panel.append(status);
+ const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px';panel.append(grid);
+ button.addEventListener('click',async()=>{
+  button.disabled=true;grid.replaceChildren();let ok=0;
+  for(let i=0;i<mokaExampleSpecs.length;i++){
+   const spec=mokaExampleSpecs[i];status.textContent=(i+1)+' / 12 · '+spec[0];
+   try{
+    const av=mokaMakeExample(spec);const blob=await mokaCaptureExample(av,spec);if(!blob)throw Error('PNG 저장 실패');
+    const id=String(i+1).padStart(2,'0');const link=document.createElement('a');link.id='moka-example-download-'+id;link.download='MOKA-'+id+'.png';link.href=URL.createObjectURL(blob);link.setAttribute('aria-label',id+' '+spec[0]+' PNG');
+    link.style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:#23382f;background:#fff;border-radius:16px;padding:14px;font-weight:700;text-align:center';
+    const img=document.createElement('img');img.src=link.href;img.alt=spec[0];img.style.cssText='width:100%;height:215px;object-fit:contain';link.append(img,document.createTextNode(spec[0]+' · PNG'));grid.append(link);ok++;
+    mokaFurSync(av,'clay',true);av.model.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
+   }catch(err){const e=document.createElement('p');e.textContent=spec[0]+' · '+err.message;grid.append(e);console.error(err)}
+   mokaExampleFinish(displayAvatar(),ui('finish').value);
+   await new Promise(r=>setTimeout(r,50));
+  }
+  status.textContent=ok+' / 12 완료 · 캐릭터를 클릭하면 투명 PNG 저장';button.disabled=false;
+ });document.body.append(panel);
+}
+
+if(params.get('examples')==='1')mokaInstallExampleGallery();
