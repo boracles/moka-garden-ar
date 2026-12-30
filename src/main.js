@@ -1794,7 +1794,7 @@ const mokaExampleSpecs=[
  ['폴짝이 · 무릎 접어 뛰기',0,0,'fur','#89bb1a','#c5ec34',0,0,1.7],
  ['성큼이 · 긴 다리로 걷기',0,0,'clay','#17265c','#383186',0,0,1.85],
  ['찰랑이 · 머리카락 휘날리기',0,0,'velvet','#113596','#195ddd',0,0,.35],
- ['활짝이 · 꽃잎 고개 들기',0,0,'glossy','#fa6420','#ff9b12',0,0,-1.4],
+ ['활짝이 · 꽃잎 고개 들기',0,0,'fur','#ff9439','#ffdf64',0,0,-.58],
  ['꼬옥이 · 두 팔로 귀 가리기',0,0,'furLong','#d92968','#ff91a3',0,0,.56],
  ['반짝이 · 더듬이 흔들며 춤추기',0,0,'pearl','#6620bc','#df51cc',0,0,-1],
  ['구슬별 · 양손으로 무지개 들기',0,0,'glossy','#e46853','#ffb49a',0,0,.55],
@@ -1814,7 +1814,7 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  [.53,.53,.61,.24,.155,.61,.113,.19],
  [.25,.4,1.11,.159,.047,.77,.042,.21],
  [.21,.43,.86,.108,.052,.83,.046,.54],
- [.26,.47,.57,.123,.075,.56,.055,.57],
+ [.282,.422,.455,.139,.089,.57,.069,.532],
  [.51,.762,.245,.20,.15,.91,.129,.278],
  [.405,.59,.46,.18,.095,.65,.083,.205],[.325,.72,.62,.18,.084,.81,.072,.055],[.225,.46,.92,.175,.071,.91,.065,.59],[.49,.73,.55,.133,.037,.51,.09,.02],[.56,.56,.64,.117,.049,.47,.04,.085]][id];
  const CY=leg+ry*.82+.09,AY=CY+ry*.23,HY=CY+ey,pi=Math.PI,TAU=pi*2;
@@ -1853,8 +1853,8 @@ const footR=id===2?.19:id===7?.128:id===0?.114:Math.min(lr*1.28,gap*.95);
 const power=2/exponent, bendY=id===8?.17:id===7?-.14:id===3?-.10:0;
 const sclamp=q=>Math.max(0,Math.min(1,q));
 const union=(a,b,k)=>Math.min(a,b)-Math.max(0,k-Math.abs(a-b))**2/(4*k);
-const headSize=({2:[.375,.32,.3],5:[.323,.28,.263],7:[.397,.24,.231],8:[.281,.282,.26],9:[.26,.27,.20],13:[.173,.16,.168]})[id];
-const headTint=({2:light,5:light,7:'#17132a',8:'#204cb9',9:'#ffb221',13:'#108ac6'})[id];
+const headSize=({2:[.375,.32,.3],5:[.323,.28,.263],7:[.397,.24,.231],8:[.281,.282,.26],9:[.311,.27,.239],13:[.173,.16,.168]})[id];
+const headTint=({2:light,5:light,7:'#17132a',8:'#204cb9',9:'#ffce47',13:'#108ac6'})[id];
 const reach=shoulder+arm;
 const rootK=Math.min(.16,ar*1.65,ry*.34),hipK=Math.min(.135,lr*1.38,gap*.84);
 function field(x,y,z,emit=false){
@@ -1883,9 +1883,9 @@ function field(x,y,z,emit=false){
  const a=wa*(1-wl),l=wl,b=1-a-l;
  let col=baseCol(x,y,z);
  if(headSize)col.lerp(C(headTint),smooth((y-HY+.72*headSize[1])/(.64*headSize[1])));
- let limb=([red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#298655',body,body,body,body,'#fa1431','#61b6ed'])[id];
- let glove=([red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#89ce36',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'])[id];
- let shoeCol=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',x>0?'#ed529f':'#2e62ff','#7ae9af','#338853','#9749d5',x>0?'#73efc8':'#ff9856',x>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
+ let limb=([red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#159780',body,body,body,body,'#fa1431','#61b6ed'])[id];
+ let glove=([red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#83dfa8',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'])[id];
+ let shoeCol=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',x>0?'#ed529f':'#2e62ff','#7ae9af','#137d6c','#9749d5',x>0?'#73efc8':'#ff9856',x>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
  const legCol=id===7?'#15132c':id===0?'#e42f32':id===3?'#ca3933':col;
  col.lerp(mix(limb,glove,smooth((X-reach+handR*1.44)/handR)),wa).lerp(mix(legCol,shoeCol,smooth((.09+footR*1.1-y)/(.68*footR))),wl);
  const [p,q,r]=trunk(x,y,z);
@@ -1893,7 +1893,7 @@ function field(x,y,z,emit=false){
  verts.push(x,y,z);cols.push(col.r,col.g,col.b);
  keys.push(bone(p),bone(q),bone((a>l?'UpperArm':'Thigh')+side),bone((a>l?'Forearm':'Shin')+side));
  weights.push(b*(1-r),b*r,(a+l)*(1-m),(a+l)*m);
- fuzz.push(Math.max(0,b+(id===6||id===10?a:0)+(id===6?l:0)));
+ fuzz.push(id===9 && y>HY-.31?0:Math.max(0,b+(id===6||id===10?a:0)+(id===6?l:0)));
 }
 const step=(id===7||id===8)?Math.min(.0185,ar*.425,lr*.44):Math.min(.021,ar*.44,lr*.46),extent=reach+handR+.065;
 const nx=2*Math.ceil(extent/step)+1,ny=Math.ceil((CY+Math.max(ry,ey+(headSize?.[1]||0))+.30)/step),nz=2*Math.ceil((Math.max(depth*1.24,footR*2.3,handR,.35)+.055)/step)+1;
@@ -1927,7 +1927,7 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  [[-.72,-.35],[-.16,.34],.10,-.14], [[-1.16,.14],[-1.12,-.4],.12,-.09],
  [[.12,.17],[-.11,-.31],.23,-.1],[[-.95,-.24],[.15,.95],-.29,-.22],
  [[.36,.52],[.2,.73],.12,.13],[[-1.22,-.14],[-.77,-.22],-.09,.1],
- [[-.42,.59],[.23,-.42],-.24,-.26],[[.15,.7],[-.94,-.32],.18,.1],
+ [[-.42,.59],[.23,-.42],-.24,-.26],[[.28,.86],[-.87,-.27],.13,.08],
  [[-.34,2.54],[-.43,2.62],.018,-.17],[[.38,.75],[-.49,.37],.24,-.22],[[.47,1.02],[.47,1.02],0,0],[[-.94,-.88],[-.4,-1.3],-.15,.14],[[.06,.22],[.11,-.26],.02,.04],[[-1.06,.51],[-.91,-.31],.2,-.18]][id];
  turn('Spine',angles[2]);turn('Head',angles[3]);
  for(const s of [-1,1]){
@@ -1936,9 +1936,9 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  let stride=[[[.18,0],[-.14,0]],[[.12,0],[-.2,0]],[[.5,-.69],[-.16,.14]],[[.12,0],[-.22,.1]],[[.41,-.08],[-.14,0]],[[.1,0],[-.33,.05]],[[.69,-.46],[-.65,-.33]],[[.39,-.27],[-.39,.31]],[[.71,.16],[-.02,-.12]],[[.07,0],[-.21,.2]],[[.02,0],[-.02,0]],[[.17,0],[-.6,.33]],[[.1,0],[-.1,0]],[[.62,-.5],[-.51,.51]],[[.08,0],[-.04,0]],[[.23,0],[-.05,0]]][id][s>0?0:1];turn(L,stride[0],stride[1]);turn(K,id===6?-s*.48:id===8&&s>0?.58:id===11&&s<0?-.62:0,id===6?1.13:id===7&&s<0?.42:id===2&&s>0?.17:0);
  const askin=(x,y,z)=>[A,F,smooth(((s*x-shoulder)/arm-.32)/.36)], lskin=(x,y,z)=>[L,K,smooth(((leg+.09-y)/leg-.35)/.3)];
  const ax=q=>s*(shoulder+q*arm),tip=ax(1),lx=s*gap;
- const sleeve=[red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#298655',body,body,body,body,'#fa1431','#61b6ed'][id];
- const shoe=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',s>0?'#ed529f':'#2e62ff','#7ae9af','#338853','#9749d5',s>0?'#73efc8':'#ff9856',s>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
- const hand=[red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#89ce36',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'][id];
+ const sleeve=[red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#159780',body,body,body,body,'#fa1431','#61b6ed'][id];
+ const shoe=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',s>0?'#ed529f':'#2e62ff','#7ae9af','#137d6c','#9749d5',s>0?'#73efc8':'#ff9856',s>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
+ const hand=[red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#83dfa8',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'][id];
  const bend=id===8?.17:id===7?-.14:id===3?-.10:0;
  if(id===12)for(let j=-1;j<=1;j++)egg([lx+j*.088,.078,.103],[.069,.079,.107],['#585278','#9dcfd2','#e8a32b'][j+1],K)
  if(id===14){egg([ax(.55),AY,0],[.19,.145,.14],sleeve,askin,0,0,.55)
@@ -1973,7 +1973,25 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  if(id===7){fz=.236;for(let k=-2;k<=2;k++)egg([.134*k,HY+.19-.017*k*k,0],[.044,.105,.037],k%2?pink:yellow,'Head',0,-k*.4);}
  if(id===8){fz=.26;
  for(let i=0;i<11;i++){let a=-.77+i*.465,u=Math.cos(a),v=Math.sin(a),r=.59+.11*Math.sin(7*i);const tip=[r*u-.15*v,HY+r*v+.08*u,-.06];tube([[.17*u,HY+.16*v,0],[.39*u+.16*v,HY+.35*v-.12*u,-.065],[.46*u-.23*v,HY+.46*v+.18*u,-.10],tip],[.106,.08,.05,.038],(x,y,z)=>mix('#10256b','#72e7b5',smooth((Math.hypot(x,y-HY)-r+.14)/.15)),'Head');egg(tip,[.046,.045,.044],'#7deab7');}}
- if(id===9){fz=.206;for(let k=0;k<9;k++){const a=k*TAU/9;egg([.343*Math.cos(a),HY+.34*Math.sin(a),-.054],[.249,.122,.117],k%3===0?'#fa4520':'#ff7426','Head',0,a,.91);}}
+ if(id===9){
+   fz=.242;
+   // Tapered petal roots, with a short pile only on the outer corolla.
+   for(let k=0;k<8;k++){
+     const a=(k+.47)*TAU/8+.035*Math.sin(k*4),dx=Math.cos(a),dy=Math.sin(a);
+     const length=.24+.022*Math.cos(3*a),r=.398+.014*Math.sin(k*3);
+     const blush=(x,y,z)=>mix('#ff983b',k%2?'#ff477c':'#fa639e',smooth((dx*x+dy*(y-HY)-.235)/.38));
+     egg([r*dx,HY+r*dy,-.065+.024*(k%2)],[.157,length,.105],blush,'Head',1,a-pi/2,.87,-.29,32);
+   }
+   for(let k=0;k<9;k++){
+     const a=k*TAU/9;
+     egg([.246*Math.sin(a),HY-.271+.034*Math.cos(a),.204*Math.cos(a)],[.113,.085,.097],k%2?'#0eaa86':'#21bd96','Head',0,.22*Math.sin(a));
+   }
+   for(const side of [-1,1]){
+     egg([side*.174,HY-.046,.197],[.055,.028,.016],'#ff7556','Head',0,side*.1);
+     tube([[side*.064,HY+.091,.221],[side*.096,HY+.105,.218],[side*.13,HY+.094,.206]],[.009,.014,.009],'#a45232');
+   }
+   tube([[-.065,HY-.062,.235],[0,HY-.099,.231],[.065,HY-.062,.235]],[.008,.015,.008],'#672536');
+ }
  if(id===10){
    egg([0,HY,fz-.008],[.305,.174,.116],'#ff797f','Head',0,0,.89,0,34);
    fz+=.106;
@@ -1981,17 +1999,17 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
    tube([[-.044,HY-.078,fz+.002],[0,HY-.057,fz+.008],[.044,HY-.078,fz+.002]],[.009,.012,.009],'#521935');
  }
  if(id===11){for(let k=-3;k<=3;k++){const a=.37*k,tip=[.54*Math.sin(a),CY+.76*Math.cos(a)+.13,0];tube([[.27*Math.sin(a),CY+.4*Math.cos(a),0],[.43*Math.sin(a),CY+.62*Math.cos(a),.06],tip],[.058,.037,.031],body);egg(tip,[.081,.083,.083],k%2?'#7cf2cb':'#fdda19');}}
- const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.075,.035,0,.01],[2,.106,.044,.001,.007],[2,.103,.064,-.01,.013],[2,.051,.016,0,0],[2,.043,.022,0,.004],[2,.103,.043,.008,0],[2,.063,.048,.006,.002]][id];
+ const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.096,.042,.004,.01],[2,.106,.044,.001,.007],[2,.103,.064,-.01,.013],[2,.051,.016,0,0],[2,.043,.022,0,.004],[2,.103,.043,.008,0],[2,.063,.048,.006,.002]][id];
  for(let i=0;i<count;i++){
  const x=sep*(count===3?i-1:2*i-1),y=HY+(id===3?.027*Math.sin(5*i):0),z=fz-.5*fz*(x/(id===8?.29:rx))**2+(id===0?.065:id===6?.047:.003);
- const white=[0,2,3,6,7,8,11,14,15].includes(id),q=white?er*.51:er;
+ const white=[0,2,3,6,7,8,9,11,14,15].includes(id),q=white?er*.51:er;
  if(white)egg([x,y,z],[er,er*1.1,er*.75],milk);
  egg([x+gx,y+gy,z+(white?er*.62:0)],[q,q*1.1,q*.76],id===4?'#117587':ink);
  egg([x+gx-q*.27,y+gy+q*.37,z+(white?er*.62:0)+q*.64],[q*.171,q*.181,q*.14],'#fffef4');
  }
  if(id===0){tube([[-.104,HY-.133,fz+.067],[-.035,HY-.222,fz+.095],[.12,HY-.113,fz+.076]],[.016,.022,.015],yellow);}
  if(id===0||id===7||id===5)egg([0,HY-.078,fz+.055],[.062,.053,.055],id===0?yellow:pink);
- if([1,3,6,9].includes(id)){const yy=HY-[.10,.102,.13,.216,.11,.11,.14,.1,.12,.1,.1,.1][id],z=id===3?depth+.01:id===9?fz-.007:depth+.013;
+ if([1,3,6].includes(id)){const yy=HY-[.10,.102,.13,.216,.11,.11,.14,.1,.12,.1,.1,.1][id],z=id===3?depth+.01:id===9?fz-.007:depth+.013;
  egg([0,yy,z],[id===3?.135:.065,id===6?.062:.031,.027],'#4b162d','Head',0,id===3?-.08:0,.75);
  if(id===3)for(let k=-2;k<=2;k++)egg([k*.042,yy+.009-.003*k,z+.024],[.018,.013,.009],milk);}
  const g=new THREE.BufferGeometry();
