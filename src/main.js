@@ -631,6 +631,7 @@ function updateBrushHint() {
     fill:'누른 부분을 통째로 칠하기',
     blend:'문질러 색을 번지게 하기',
     decor:'누른 곳에 장식 붙이기 · 끌면 이어서 붙어요',
+    face:'눈과 입 모양을 골라 얼굴에 붙이기',
     tint:'누른 곳부터 색이 스며들게',
   };
   ui('stage-hint').textContent=hints[tool]+' · 빈 곳은 끌어서 돌리기';
@@ -641,6 +642,7 @@ function selectTool(value) {
   stopPreview();
   ui('brush-shape').hidden=tool!=='sculpt';
   ui('decor-options').hidden=tool!=='decor';
+  ui('face-options').hidden=tool!=='face';
   updateBrushHint();
   ui('brush-cursor').hidden=true;
   ui('mirror-cursor').hidden=true;
@@ -660,6 +662,10 @@ for (const button of document.querySelectorAll('[data-tool]')) {
   button.addEventListener('click',()=>selectTool(button.dataset.tool));
 }
 ui('brush-shape').addEventListener('change',updateBrushHint);
+ui('face-shape').addEventListener('change',()=>{
+  const shape=ui('face-shape').value;
+  ui('face-color').value=shape==='face-cheek'?'#ee8b9e':shape==='face-heart'?'#da4c42':'#282e31';
+});
 ui('finish').addEventListener('change',()=>{
   invalidateRegistration();
   setFinish(ui('finish').value);
@@ -723,6 +729,7 @@ if (renderer) {
   const symmetry=ui('brush-symmetry');
   function radius() {
     const size=Number(ui('brush-size').value);
+    if (tool==='face') return .085*Number(ui('face-size').value);
     if (tool==='decor') return .075*Number(ui('decor-size').value);
     if (tool==='tint') return tintReach();
     if (tool==='paint') return .045+(size-1)*.0255;
@@ -762,9 +769,11 @@ if (renderer) {
     return changes;
   }
   function stampDecor(hits) {
-    const shape=ui('decor-shape').value;
-    const size=Number(ui('decor-size').value);
-    return hits.map(item=>avatar.addDecor(item,{shape,size,color:paintColor})).filter(Boolean);
+    const face=tool==='face';
+    const shape=ui(face?'face-shape':'decor-shape').value;
+    const size=Number(ui(face?'face-size':'decor-size').value);
+    const color=face?ui('face-color').value:paintColor;
+    return hits.map(item=>avatar.addDecor(item,{shape,size,color})).filter(Boolean);
   }
   function pointRay(event) {
     const bounds=canvas.getBoundingClientRect();
@@ -774,7 +783,7 @@ if (renderer) {
   }
   function intersect(event) {
     pointRay(event);
-    if (tool!=='decor' && tool!=='tint') return raycaster.intersectObjects(avatar.surfaces,false)[0];
+    if (tool!=='decor' && tool!=='face' && tool!=='tint') return raycaster.intersectObjects(avatar.surfaces,false)[0];
     // Pieces can be stacked: a press on a piece lands on the surface that piece belongs to.
     const hit=raycaster.intersectObjects([...avatar.surfaces,...avatar.decorations],false)[0];
     const host=hit?.object.decorHost;
@@ -782,8 +791,9 @@ if (renderer) {
   }
   function brushHits(hit) {
     if (!hit) return [];
-    const reflected=(brush?.symmetry??symmetry.checked)?reflectedBrush(avatar,hit):null;
-    return reflected?[hit,reflected]:[hit];
+    const singleFace=tool==='face'&&['face-smile','face-o','face-flat','face-frown'].includes(ui('face-shape').value);
+    const reflected=!singleFace&&(brush?.symmetry??symmetry.checked)?reflectedBrush(avatar,hit):null;
+    return reflected&&(tool!=='face'||reflected.point.distanceToSquared(hit.point)>.0001)?[hit,reflected]:[hit];
   }
   function makeMark(hits,distance) {
     for (const {object:mesh} of hits) {
@@ -837,11 +847,11 @@ if (renderer) {
       updateClayFusion(avatar.model);
       return;
     }
-    if (tool==='decor') {
+    if (tool==='decor' || tool==='face') {
       const decor=stampDecor(brushHits(hit));
       if (!decor.length) return;
       canvas.setPointerCapture(event.pointerId);
-      stamping={id:event.pointerId,decor,last:hit.point.clone(),gap:radius()*1.6};
+      stamping={id:event.pointerId,decor,last:hit.point.clone(),gap:radius()*1.6,single:tool==='face'};
       return;
     }
     clayFusionJobs.delete(avatar.model);
@@ -881,7 +891,7 @@ if (renderer) {
     const hits=brushHits(intersect(event));
     positionCursors(hits);
     if (stamping && event.pointerId===stamping.id) {
-      if (!hits.length || hits[0].point.distanceTo(stamping.last)<stamping.gap) return;
+      if (stamping.single || !hits.length || hits[0].point.distanceTo(stamping.last)<stamping.gap) return;
       stamping.last.copy(hits[0].point);
       stamping.decor.push(...stampDecor(hits));
       return;

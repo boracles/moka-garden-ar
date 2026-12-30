@@ -340,6 +340,36 @@ function coralGeometry(size) {
 }
 
 function decorGeometry(shape,size) {
+  // Soft clay facial stamps sit on the surface and share the existing decoration skinning.
+  if (shape.startsWith('face-')) {
+    const forms={
+      'face-round':[.049,.032,1,1,0,'dot'],
+      'face-oval':[.063,.034,.68,1,0,'dot'],
+      'face-happy':[.074,.028,1,.22,-.045,'dot'],
+      'face-sleepy':[.074,.025,1,.19,.025,'dot'],
+      'face-star':[.064,.032,1,1,0,'star'],
+      'face-heart':[.068,.032,1,1,0,'heart'],
+      'face-smile':[.096,.032,1,.21,.056,'dot'],
+      'face-o':[.063,.032,.73,1,0,'dot'],
+      'face-frown':[.096,.032,1,.21,-.05,'dot'],
+      'face-flat':[.082,.025,1,.21,0,'dot'],
+      'face-brow':[.074,.029,1,.25,-.029,'dot'],
+      'face-cheek':[.067,.021,1,.65,0,'dot'],
+    };
+    const [radius,thickness,sx,sy,bend,outline]=forms[shape]??forms['face-round'];
+    const geometry=pillowGeometry(outlines[outline],{radius:radius*size,thickness:thickness*size,stretch:[sx,sy],segments:40});
+    if (bend) {
+      const p=geometry.getAttribute('position');
+      for (let i=0;i<p.count;i++) {
+        const u=p.getX(i)/(radius*size);
+        p.setY(i,p.getY(i)+bend*size*(u*u-.25));
+      }
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+    return geometry;
+  }
   if (shape==='eye') return pillowGeometry(outlines.dot,{radius:.034*size,thickness:.024*size,segments:40});
   if (shape==='coral') {
     const geometry=coralGeometry(size);
