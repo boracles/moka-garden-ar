@@ -1499,7 +1499,7 @@ function mokaFurSync(av,mode,force=false){
  if(!force&&st?.host===host&&st.mode===mode){if(st.pending!==key){st.pending=key;st.changed=performance.now();return;}if(performance.now()-st.changed<170)return;}
  if(st){st.hair.removeFromParent();st.hair.geometry.dispose();}
  let rng=73819; const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
- const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?62000:55000;
+ const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?100000:77000;
  const vp=[],vc=[],vn=[],vi=[],vw=[];
  const attr=(id,a)=>[a.getX(id),a.getY(id),a.getZ(id)];
  const len=v=>Math.hypot(...v)||1,unit=v=>{let l=len(v);return v.map(x=>x/l);};
@@ -1517,7 +1517,7 @@ function mokaFurSync(av,mode,force=false){
   const axis=Math.abs(normal[1])>.85?[1,0,0]:[0,1,0],a=unit(cross(normal,axis)),b=unit(cross(normal,a));
   const angle=rand()*Math.PI*2,side=add(a,b,Math.tan(angle*.5)*.2),side2=unit(cross(normal,side));
   const dir=unit(add(add(normal,a,(rand()-.5)*.42),b,(rand()-.5)*.42));
-  const length=(mode==='furLong'?.065:.021)*(0.65+rand()*.75),width=(mode==='furLong'?.0020:.0017)*(0.8+rand()*.4);
+  const length=(mode==='furLong'?.08:.023)*(0.65+rand()*.75),width=(mode==='furLong'?.0025:.0021)*(0.8+rand()*.4);
   const tip=add(pos,dir,length),tone=.96+rand()*.12,rootCol=col.map(x=>x*.90),tipCol=col.map(x=>Math.min(1,x*tone+.012));
   const skin=ids[ww.indexOf(Math.max(...ww))];
   for(const s of [unit(side),side2]){emit(add(pos,s,-width),rootCol,skin,normal);emit(add(pos,s,width),rootCol,skin,normal);emit(tip,tipCol,skin,normal);}
@@ -1678,17 +1678,17 @@ else if (params.get('qr')==='1') openMarkerPrint();
 
 
 const mokaExampleSpecs=[
-["긴 팔 · 기지개","tower",[157,100,100,85],"furLong","#e95136","#f9a77b","gradient","cheer",.75,[],1.0],
+["긴 팔 · 기지개","tower",[157,100,100,85],"furLong","#d72a3f","#ef7247","gradient","cheer",.75,[],1.0],
 ["큰 손 · 인사","pebble",[105,78,107,108],"glossy","#ffd33c","#ff6b37","bands","wave",.85,[["hands","paddle@1.50"]],1.4],
 ["큰 발 · 성큼 걷기","seed",[85,115,89,87],"velvet","#8260df","#b0dd45","bands",{ThighL:[-.42,0,-.14],ShinL:[.45,0,0],ThighR:[.35,0,.14],UpperArmL:[0,0,-.95],UpperArmR:[0,0,.75]},2,[["feet","flat@1.5"]],.8],
-["넓은 몸 · 활짝 펼치기","round",[114,80,88,135],"fur","#ff80ab","#682abd","split","rest",.4,[],.75],
-["큰 머리 · 고개 갸웃","seed",[75,82,138,81],"glass","#1bcba4","#f3e6ff","gradient","tilt",1.15,[],1.25],
+["넓은 몸 · 활짝 펼치기","round",[114,80,88,135],"fur","#e93486","#4825b8","split","rest",.4,[],.75],
+["큰 머리 · 고개 갸웃","seed",[75,82,138,81],"glass","#17bfa0","#7ce9b9","gradient","tilt",1.15,[],1.25],
 ["큰 귀 · 귀 기울이기","asym",[87,89,105,94],"pearl","#f6af48","#ffedb4","gradient","tilt",1.5,[["ears","fan@1.8"]],.95],
 ["굵은 다리 · 쪼그려 앉기","round",[85,84,84,120],"clay","#b64826","#f8b257","spots",{ThighL:[-.43,0,-.12],ThighR:[-.43,0,.12],ShinL:[.53,0,0],ShinR:[.53,0,0],UpperArmL:[0,0,-.9],UpperArmR:[0,0,.9]},1.1,[],1.0],
 ["긴 다리 · 큰 걸음","tower",[82,148,85,81],"glossy","#2648c6","#f9df4a","stripes",{ThighL:[-.35,0,-.07],ShinL:[.18,0,0],ThighR:[.34,0,.13],ShinR:[.23,0,0],UpperArmL:[0,0,-1.09],UpperArmR:[0,0,.82]},2.1,[],.85],
 ["길게 뻗은 꼬리 · 돌아보기","wavy",[86,99,105,90],"dreamy","#1b8f91","#b0e9cf","gradient",{UpperArmL:[0,0,-.7],UpperArmR:[0,0,.72],Head:[0,.35,.05],Spine:[0,-.2,0]},2.8,[["tail","clay@1.45"]],.85],
-["꽃봉오리 머리 · 까딱","pebble",[80,94,84,85],"clay","#245abd","#d6e79a","bands","tilt",1.0,[["headShape","cloud@1.15"]],1.25],
-["포근한 몸 · 포옹","round",[83,80,104,128],"furLong","#ef6c91","#fbd5a2","gradient",{UpperArmL:[-.8,0,-.68],ForearmL:[0,0,.88],UpperArmR:[-.8,0,.68],ForearmR:[0,0,-.88],Head:[0,0,-.1]},.75,[],.9],
+["꽃봉오리 머리 · 까딱","pebble",[80,94,84,85],"clay","#245abd","#d6e79a","bands","tilt",1.0,[],1.25],
+["포근한 몸 · 포옹","round",[83,80,104,128],"furLong","#d62c73","#fa8752","gradient",{UpperArmL:[-.8,0,-.68],ForearmL:[0,0,.88],UpperArmR:[-.8,0,.68],ForearmR:[0,0,-.88],Head:[0,0,-.1]},.75,[],.9],
 ["울퉁불퉁 몸 · 만세","wavy",[112,105,114,100],"pearl","#9239d5","#31d8bd","spots","cheer",.7,[],1.1],
 ];
 function mokaExamplePaint(mesh,spec,accent=false){
@@ -1706,30 +1706,102 @@ function mokaExamplePaint(mesh,spec,accent=false){
 }
 function mokaExampleFinish(av,finish){
  setFinish(finish.startsWith('fur')?'velvet':finish==='glass'?'pearl':finish);
- const mat=av.bodyMesh.material;Object.assign(mat,finish==='glass'?{transmission:.52,thickness:.34,ior:1.38,roughness:.2,clearcoat:1,iridescence:.45}:{transmission:0,thickness:0,ior:1.5});mat.needsUpdate=true;
+ const mat=av.bodyMesh.material;Object.assign(mat,finish==='glass'?{transmission:.20,thickness:.34,ior:1.38,roughness:.2,clearcoat:1,iridescence:.45}:{transmission:0,thickness:0,ior:1.5});mat.needsUpdate=true;
 }
 function mokaExampleFace(av,spec){
  const host=av.parts.get('headShape')?.[0]??av.bodyMesh;
  av.model.updateMatrixWorld(true);host.skeleton?.update();
  const bb=new THREE.Box3().setFromObject(host,true),size=bb.getSize(new THREE.Vector3());
  const center=bb.getCenter(new THREE.Vector3());
- let y=host===av.bodyMesh?bb.max.y-Math.min(.22,size.y*.12):center.y+.03;
- let x=center.x,spacing=Math.min(.15,size.x*.095);
+ let y=host===av.bodyMesh?(av.mokaFaceCenter?.[1]??bb.max.y-.22):center.y+.03;
+ let x=center.x,spacing=host===av.bodyMesh?(av.mokaFaceRadius?.[0]??.28)*.38:Math.min(.15,size.x*.095);
  const stamp=(xx,yy,shape,size,color)=>{
   const ray=new THREE.Raycaster(new THREE.Vector3(xx,yy,5),new THREE.Vector3(0,0,-1));
   const hit=ray.intersectObject(host,false)[0];if(hit)av.addDecor(hit,{shape,size,color});
  };
- const scale=spec[10];
+ const scale=spec[10]*1.45;
  stamp(x-spacing,y,'eye',scale,'#231e2d');stamp(x+spacing,y+(spec[1]==='asym'?.025:0),'eye',scale,'#231e2d');
  if(spec[0].includes('인사')||spec[0].includes('만세'))stamp(x,y-.13,'face-smile',.65,'#57253e');
  if(spec[0].includes('쪼그려'))stamp(x,y-.13,'face-o',.65,'#57253e');
 }
+
+function mokaSculptVolume(av,spec,index){
+ const configs=[
+ [.35,.54,.33,.27,.37,.26,.105,.10,.20,1.40,.97],
+ [.38,.48,.36,.28,.27,.28,.14,.12,.26,1.0,.85],
+ [.25,.40,.23,.25,.30,.24,.095,.12,.23,.90,1.10],
+ [.59,.55,.49,.33,.27,.31,.14,.15,.22,1.0,.66],
+ [.27,.35,.27,.49,.43,.45,.10,.105,.14,.85,.85],
+ [.26,.45,.26,.28,.33,.26,.11,.10,.16,.91,1.01],
+ [.36,.46,.35,.26,.27,.23,.14,.24,.23,.85,.82],
+ [.22,.36,.20,.26,.34,.22,.085,.105,.17,1.0,1.55],
+ [.30,.45,.27,.30,.32,.27,.11,.12,.15,1.0,1.08],
+ [.27,.39,.26,.25,.27,.24,.09,.14,.19,.87,.95],
+ [.48,.69,.43,.32,.30,.30,.16,.11,.22,1.18,.74],
+ [.31,.45,.30,.33,.34,.30,.15,.14,.20,1.10,1.04],
+ ];
+ const [tx,ty,tz,hx,hy,hz,armR,legR,footR,armLen,legLen]=configs[index%12];
+ const j=av.joints, mesh=av.bodyMesh;
+ j.Pelvis.position.y=.13+.70*legLen;
+ j.Spine.position.y=.26+ty*.25;j.Head.position.y=ty*.74+.22;
+ for(const side of ['L','R']){
+  const sign=side==='L'?1:-1;
+  j['UpperArm'+side].position.set(sign*(tx*.73),ty*.37,0);
+  j['Forearm'+side].position.y=-.33*armLen;
+  j['Thigh'+side].position.x=sign*Math.max(.14,tx*.49);j['Thigh'+side].rotation.z=sign*.14;
+  j['Shin'+side].position.y=-.32*legLen;
+ }
+ av.model.updateMatrixWorld(true);
+ const point=n=>j[n].getWorldPosition(new THREE.Vector3()).toArray();
+ const add=(a,b)=>a.map((v,k)=>v+b[k]),mid=(a,b,t=.5)=>a.map((v,k)=>v+(b[k]-v)*t);
+ const hip=point('Pelvis'),spine=point('Spine'),head=point('Head'),headCenter=add(head,[0,hy*.68,0]),torsoCenter=mid(hip,spine,.65);
+ const shapes=[],segments=[];
+ function ell(c,r,n,k=.1){shapes.push({c,r,n,k});}
+ function cap(a,b,r0,r1,n,k=.065){shapes.push({a,b,r0,r1,n,k});segments.push({a,b,n});}
+ ell(torsoCenter,[tx,ty,tz],'Spine',.12);ell(hip,[tx*.82,ty*.53,tz*.9],'Pelvis',.12);
+ cap(spine,head,Math.min(tx*.55,hx*.65),Math.min(tx*.48,hx*.50),'Spine',.10);
+ ell(headCenter,[hx,hy,hz],'Head',.10);segments.push({a:head,b:add(headCenter,[0,hy,0]),n:'Head'},{a:hip,b:spine,n:'Pelvis'});
+ for(const side of ['L','R']){
+  const sign=side==='L'?1:-1,upper=point('UpperArm'+side),el=point('Forearm'+side),wrist=j['Forearm'+side].localToWorld(new THREE.Vector3(0,-.34*armLen,0)).toArray();
+  const thigh=point('Thigh'+side),knee=point('Shin'+side),ankle=j['Shin'+side].localToWorld(new THREE.Vector3(0,-.29*legLen,0)).toArray();
+  av.wrists[side].set(...wrist);av.ankles[side].set(...ankle);
+  cap(upper,el,armR*1.12,armR*.88,'UpperArm'+side);cap(el,wrist,armR*.88,armR*.70,'Forearm'+side);
+  ell(wrist,[armR*(index===1?1.78:1.05),armR*(index===1?1.42:1.06),armR*(index===1?1.45:1.05)],'Forearm'+side,.055);
+  cap(thigh,knee,legR*1.13,legR*.88,'Thigh'+side,.10);cap(knee,ankle,legR*.88,legR*.73,'Shin'+side,.065);
+  ell(add(ankle,[0,-.02,footR*.32]),[footR*.70,footR*.62,footR*(index===2?1.52:1.10)],'Shin'+side,.06);
+ }
+ if(index===9){for(let i=0;i<8;i++){const angle=i*Math.PI/4;ell(add(headCenter,[Math.cos(angle)*hx*.82, Math.sin(angle)*hy*.82,0]),[.15,.16,.18],'Head',.065);}}
+ if(index===11){for(let i=0;i<7;i++){const ang=i*Math.PI*2/7;ell(add(torsoCenter,[Math.sin(ang)*tx*.8,.10*Math.cos(ang*2),Math.cos(ang)*tz*.82]),[.145,.20,.15],'Spine',.065);}}
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function sd(x,y,z){let d=99;for(const g of shapes){let q;if(g.c){const ux=(x-g.c[0])/g.r[0],uy=(y-g.c[1])/g.r[1],uz=(z-g.c[2])/g.r[2];q=(Math.hypot(ux,uy,uz)-1)*Math.min(...g.r);}else{const ax=x-g.a[0],ay=y-g.a[1],az=z-g.a[2],bx=g.b[0]-g.a[0],by=g.b[1]-g.a[1],bz=g.b[2]-g.a[2];const t=clamp((ax*bx+ay*by+az*bz)/(bx*bx+by*by+bz*bz),0,1);q=Math.hypot(ax-bx*t,ay-by*t,az-bz*t)-(g.r0+(g.r1-g.r0)*t);}
+ const blend=clamp(.5+.5*(q-d)/g.k,0,1);d=q*(1-blend)+d*blend-g.k*blend*(1-blend);
+ }return d;}
+ let low=[99,99,99],high=[-99,-99,-99];for(const g of shapes){for(let k=0;k<3;k++){const a=g.c?g.c[k]-g.r[k]:Math.min(g.a[k],g.b[k])-Math.max(g.r0,g.r1),b=g.c?g.c[k]+g.r[k]:Math.max(g.a[k],g.b[k])+Math.max(g.r0,g.r1);low[k]=Math.min(low[k],a-.14);high[k]=Math.max(high[k],b+.14);}}
+ const step=.037,N=high.map((v,k)=>Math.ceil((v-low[k])/step)+1),[nx,ny,nz]=N,count=nx*ny*nz,field=new Float32Array(count);const nid=(x,y,z)=>x+nx*(y+ny*z);
+ const xyz=id=>[low[0]+(id%nx)*step,low[1]+(Math.floor(id/nx)%ny)*step,low[2]+Math.floor(id/(nx*ny))*step];
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)field[nid(x,y,z)]=sd(low[0]+x*step,low[1]+y*step,low[2]+z*step);
+ const positions=[],faces=[],cache=new Map(),tets=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+ function edge(a,b){const key=Math.min(a,b)*count+Math.max(a,b);if(cache.has(key))return cache.get(key);const pa=xyz(a),pb=xyz(b),t=field[a]/(field[a]-field[b]),v=mid(pa,pb,t),idx=positions.length/3;positions.push(...v);cache.set(key,idx);return idx;}
+ function tri(a,b,c,dir){const A=positions.slice(a*3,a*3+3),B=positions.slice(b*3,b*3+3),C=positions.slice(c*3,c*3+3),u=B.map((v,k)=>v-A[k]),v=C.map((q,k)=>q-A[k]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(cross.reduce((s,q,k)=>s+q*dir[k],0)<0)faces.push(a,c,b);else faces.push(a,b,c);}
+ for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
+  const cube=[nid(x,y,z),nid(x+1,y,z),nid(x+1,y+1,z),nid(x,y+1,z),nid(x,y,z+1),nid(x+1,y,z+1),nid(x+1,y+1,z+1),nid(x,y+1,z+1)];
+  if(cube.every(i=>field[i]<0)||cube.every(i=>field[i]>=0))continue;
+  for(const tet of tets){const all=tet.map(i=>cube[i]),inn=all.filter(i=>field[i]<0),out=all.filter(i=>field[i]>=0);if(!inn.length||!out.length)continue;
+  const dir=xyz(out[0]).map((v,k)=>v-xyz(inn[0])[k]);
+  if(inn.length===1){tri(...out.map(b=>edge(inn[0],b)),dir);}
+  else if(out.length===1){tri(...inn.map(a=>edge(a,out[0])),dir);}
+  else {const [a,b]=inn,[c,d]=out;const A=edge(a,c),B=edge(a,d),C=edge(b,d),D=edge(b,c);tri(A,B,C,dir);tri(A,C,D,dir);}
+  }
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(positions),3));geo.setIndex(faces);geo.computeVertexNormals();
+ const colors=new Float32Array(positions.length).fill(.5),indices=new Uint16Array(positions.length/3*4),weights=new Float32Array(indices.length),bones=mesh.skeleton.bones;
+ for(let i=0;i<positions.length/3;i++){const v=positions.slice(i*3,i*3+3),influence=segments.map(s=>{const delta=s.b.map((q,k)=>q-s.a[k]),p=v.map((q,k)=>q-s.a[k]),t=clamp(p.reduce((a,q,k)=>a+q*delta[k],0)/delta.reduce((a,q)=>a+q*q,0),0,1),d=p.reduce((a,q,k)=>a+(q-delta[k]*t)**2,0);return [bones.indexOf(j[s.n]),1/Math.pow(.012+d,3)];}).sort((a,b)=>b[1]-a[1]).slice(0,4),total=influence.reduce((s,q)=>s+q[1],0);for(let k=0;k<influence.length;k++){indices[i*4+k]=influence[k][0];weights[i*4+k]=influence[k][1]/total;}}
+ geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setAttribute('skinIndex',new THREE.BufferAttribute(indices,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(weights,4));mesh.geometry.dispose();mesh.geometry=geo;mesh.bind(mesh.skeleton);mesh.boundingBox=null;mesh.boundingSphere=null;geo.computeBoundingBox();geo.computeBoundingSphere();av.model.updateMatrixWorld(true);mesh.skeleton.update();av.mokaFaceCenter=headCenter;av.mokaFaceRadius=[hx,hy,hz];return av;
+}
+
 function mokaMakeExample(spec){
  const av=createAvatar();
- const ids=['body-arm-length','body-leg-length','body-head-size','body-width'];
- const props=Object.fromEntries(ids.map((id,i)=>[id,spec[2][i]]));
- const out=mokaProportions(mokaRoundedShape(spec[1],av.bodyMesh.geometry.getAttribute('position').array),props);
- restoreBrushAttribute(av.bodyMesh,'position',out);
+ mokaSculptVolume(av,spec,mokaExampleSpecs.indexOf(spec));
  mokaExamplePaint(av.bodyMesh,spec);
  for(const [kind,choice] of spec[9]){av.addPart(kind,{shape:choice});for(const o of av.parts.get(kind)??[])mokaExamplePaint(o,spec,true);}
  mokaExampleFace(av,spec);
@@ -1737,14 +1809,14 @@ function mokaMakeExample(spec){
 }
 async function mokaCaptureExample(av,spec){
  const art=new THREE.Scene();art.environment=scene.environment;
- for(const child of scene.children)if(child.isLight)art.add(child.clone());
+ for(const child of scene.children)if(child.isLight){const light=child.clone();light.intensity*=light.isHemisphereLight?.38:.65;art.add(light);}art.environmentIntensity=.52;
  art.add(av.model);art.updateMatrixWorld(true);av.model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
  const bb=new THREE.Box3().setFromObject(av.model,true),center=bb.getCenter(new THREE.Vector3()),size=bb.getSize(new THREE.Vector3()),r=Math.max(size.x,size.y,size.z)*.68;
  const cam=new THREE.OrthographicCamera(-r,r,r,-r,.1,30);cam.position.copy(center).add(new THREE.Vector3(spec[8],.25,6));cam.lookAt(center);
  const pixel=renderer.getPixelRatio(),ow=renderer.domElement.width/pixel,oh=renderer.domElement.height/pixel;
  let frame=document.createElement('canvas');frame.width=600;frame.height=600;const ctx=frame.getContext('2d',{willReadFrequently:true});
- try{renderer.setPixelRatio(1);renderer.setSize(600,600,false);renderer.render(art,cam);ctx.drawImage(renderer.domElement,0,0);}
- finally{renderer.setSize(ow,oh,false);renderer.setPixelRatio(pixel);art.remove(av.model);}
+ const exp=renderer.toneMappingExposure;try{renderer.toneMappingExposure=.86;renderer.setPixelRatio(1);renderer.setSize(600,600,false);renderer.render(art,cam);ctx.drawImage(renderer.domElement,0,0);}
+ finally{renderer.toneMappingExposure=exp;renderer.setSize(ow,oh,false);renderer.setPixelRatio(pixel);art.remove(av.model);}
  const data=ctx.getImageData(0,0,600,600).data;let x0=600,y0=600,x1=-1,y1=-1;
  for(let y=0;y<600;y++)for(let x=0;x<600;x++)if(data[(y*600+x)*4+3]>5){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
  if(x1<0)throw Error('캐릭터 렌더링이 비어 있어요');
