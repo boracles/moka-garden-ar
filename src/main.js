@@ -1700,22 +1700,22 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const [rx,ry,leg,gap,lr,arm,ar,ey]=[
  [.42,.85,.52,.145,.053,1.04,.051,.36],
  [.51,.58,.32,.18,.105,.72,.105,.19],
- [.32,.45,.69,.15,.091,.51,.073,.16],
+ [.32,.45,.69,.22,.091,.51,.073,.16],
  [.66,.49,.51,.22,.048,.67,.039,.1],
  [.34,.67,.30,.13,.12,.87,.09,.34],
  [.34,.52,.51,.14,.086,.54,.064,.24],
  [.53,.53,.61,.24,.155,.61,.113,.19],
- [.25,.4,1.11,.115,.047,.77,.042,.21],
+ [.25,.4,1.11,.159,.047,.77,.042,.21],
  [.21,.43,.86,.108,.052,.83,.046,.54],
  [.26,.47,.57,.123,.075,.56,.055,.57],
  [.47,.83,.245,.206,.15,.88,.12,.31],
- [.405,.59,.46,.18,.095,.65,.083,.205],[.325,.72,.62,.18,.084,.81,.072,.055],[.225,.46,.92,.136,.071,.91,.065,.59],[.49,.73,.55,.133,.037,.51,.09,.02],[.56,.56,.64,.117,.049,.47,.04,.085]][id];
+ [.405,.59,.46,.18,.095,.65,.083,.205],[.325,.72,.62,.18,.084,.81,.072,.055],[.225,.46,.92,.175,.071,.91,.065,.59],[.49,.73,.55,.133,.037,.51,.09,.02],[.56,.56,.64,.117,.049,.47,.04,.085]][id];
  const CY=leg+ry*.82+.09,AY=CY+ry*.23,HY=CY+ey,pi=Math.PI,TAU=pi*2;
  const V=(...a)=>new THREE.Vector3(...a),C=x=>new THREE.Color(x),mix=(a,b,t)=>C(a).lerp(C(b),Math.max(0,Math.min(1,t))),ink='#191027',milk='#fff4dd',mint='#6ef2aa',pink='#fd4076',yellow='#ffcd1c',blue='#1647e3',red='#ec3128';
  const body=spec[4],light=spec[5];const verts=[],cols=[],faces=[],keys=[],weights=[],fuzz=[];
  const smooth=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
  const bone=n=>B.indexOf(J[n]);
- J.Pelvis.position.set(0,leg+.09,0);J.Spine.position.set(0,ry*.64,0);J.Head.position.set(0,HY-(leg+.09+ry*.64)-.12,0);
+ J.Pelvis.position.set(0,leg+.09,0);J.Spine.position.set(0,ry*.64,0);J.Head.position.set(0,Math.max(AY+.08,HY-.12)-(leg+.09+ry*.64),0);
  const shoulder=rx*.84;
  for(const s of [-1,1]){const t=s>0?'L':'R';const A=J['UpperArm'+t],L=J['Thigh'+t];A.position.set(s*shoulder,AY-leg-.09-ry*.64,0);A.rotation.set(0,0,s*pi/2);J['Forearm'+t].position.set(0,-arm*.50,0);L.position.set(s*gap,0,0);L.rotation.set(0,0,0);J['Shin'+t].position.set(0,-leg*.5,0);av.wrists[t].set(s*(shoulder+arm),AY,0);av.ankles[t].set(s*gap,.09,0);
  for(const n of ['UpperArm','Thigh'])av.rest[n+t]=J[n+t].quaternion.clone();}
@@ -1739,8 +1739,82 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  return mix(body,light,k)};
  const depth=rx*[.89,.88,.92,.59,.92,.87,.91,.84,.91,.84,.82,.9,.86,.88,.64,.8][id];
  const exponent=[.85,.98,.85,.78,.84,1,.94,.8,.98,.95,.70,.92,.92,.96,.81,1][id], taper=[.09,.27,-.08,.03,-.05,.18,.02,.12,.02,.26,.07,.17,.42,.21,.1,0][id];
- egg([0,CY,0],[rx,ry,depth],baseCol,trunk,1,0,exponent,taper,id===3||id===7?92:52);
- const torsoCount=verts.length/3, roots=[];const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
+ 
+// Sample a smooth union in bind space. One surface-net vertex per boundary cell.
+const handR=ar*(id===1?1.96:id===10?1.12:id===7?1.6:1.15);
+const footR=id===2?.19:id===7?.128:id===0?.114:Math.min(lr*1.28,gap*.95);
+const power=2/exponent, bendY=id===8?.17:id===7?-.14:id===3?-.10:0;
+const sclamp=q=>Math.max(0,Math.min(1,q));
+const union=(a,b,k)=>Math.min(a,b)-Math.max(0,k-Math.abs(a-b))**2/(4*k);
+const headSize=({2:[.375,.32,.3],5:[.323,.28,.263],7:[.397,.24,.231],8:[.281,.282,.26],9:[.26,.27,.20],13:[.173,.16,.168]})[id];
+const headTint=({2:light,5:light,7:'#17132a',8:'#204cb9',9:'#ffb221',13:'#108ac6'})[id];
+const reach=shoulder+arm;
+const rootK=Math.min(.16,ar*1.65,ry*.34),hipK=Math.min(.135,lr*1.38,gap*.84);
+function field(x,y,z,emit=false){
+ const X=Math.abs(x),side=x>0?'L':'R',h=(y-CY)/ry,k=Math.max(.25,1-h*taper);
+ let d=rx*((Math.pow(X/(rx*k),power)+Math.pow(Math.abs(h),power)+Math.pow(Math.abs(z)/(depth*k),power))**(1/power)-1);
+ let dh=99;
+ if(headSize){const [a,b,c]=headSize;dh=(Math.sqrt((x/a)**2+((y-HY)/b)**2+(z/c)**2)-1)*c;d=union(d,dh,.074)}
+ if(id===14)d=union(d,(Math.sqrt((x/.68)**2+((y-CY)/.268)**2+(z/.331)**2)-1)*.28,.11);
+ const u=sclamp((X-shoulder)/arm),v=sclamp((leg+.09-y)/leg);
+ const ay=AY+3*bendY*u*(1-u)*(1-2*u),az=u*u*(.105-.06*u);
+ const footD=footR*(Math.sqrt(((X-gap)/footR)**2+((y-.086)/(footR*(id===2?.55:.72)))**2+((z-footR*.45)/(footR*1.59))**2)-1);
+ let upper=Math.sqrt(Math.max(0,shoulder*.78-X,X-reach)**2+(y-ay)**2+(z-az)**2)-ar*(1.13-.30*u);
+ const palm=Math.sqrt((X-reach)**2+(y-AY)**2+((z-.045)*1.19)**2)-handR;
+ upper=union(upper,palm,ar*.57);
+ const lx=gap+(id===8?.42*v*v*(1-v):0);
+ let lower=Math.sqrt((X-lx)**2+Math.max(0,y-leg-.17,.08-y)**2+z*z)-lr*(1.1-.32*v);
+ lower=union(lower,footD,.52*lr);
+ if(id===13){
+ const m=Math.round(u*5)/5,n=Math.round(v*5)/5;
+ upper=union(upper,Math.sqrt((X-shoulder-m*arm)**2+(y-AY)**2+(z-.044*m)**2)-(.087+.036*Math.cos(5*m)**2),.029);
+ lower=union(lower,Math.sqrt((X-gap)**2+(y-leg*(1-n)-.099)**2+z*z)-1.24*(.087+.036*Math.cos(5*n)**2),.027);
+ }
+ const du=union(d,upper,rootK),result=union(du,lower,hipK);
+ if(!emit)return result;
+ const wa=smooth(.5+(d-upper)/(2*rootK)),wl=smooth(.5+(du-lower)/(2*hipK));
+ const a=wa*(1-wl),l=wl,b=1-a-l;
+ let col=baseCol(x,y,z);
+ if(headSize)col.lerp(C(headTint),smooth((y-HY+.72*headSize[1])/(.64*headSize[1])));
+ let limb=([red,body,'#aa71de','#ef5139','#fc93ad','#31b9a6',body,'#27155c','#2460b6','#298655',body,body,body,body,'#fa1431','#61b6ed'])[id];
+ let glove=([red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#89ce36',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'])[id];
+ let shoeCol=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',x>0?'#ed529f':'#2e62ff','#7ae9af','#338853','#9749d5',x>0?'#73efc8':'#ff9856',x>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
+ const legCol=id===7?'#15132c':id===0?'#e42f32':id===3?'#ca3933':col;
+ col.lerp(mix(limb,glove,smooth((X-reach+handR*1.44)/handR)),wa).lerp(mix(legCol,shoeCol,smooth((.09+footR*1.1-y)/(.68*footR))),wl);
+ const [p,q,r]=trunk(x,y,z);
+ const m=a>l?smooth((u-.28)/.43):smooth((v-.29)/.4);
+ verts.push(x,y,z);cols.push(col.r,col.g,col.b);
+ keys.push(bone(p),bone(q),bone((a>l?'UpperArm':'Thigh')+side),bone((a>l?'Forearm':'Shin')+side));
+ weights.push(b*(1-r),b*r,(a+l)*(1-m),(a+l)*m);
+ fuzz.push(Math.max(0,b+(id===6||id===10?a:0)+(id===6?l:0)));
+}
+const step=(id===7||id===8)?Math.min(.0185,ar*.425,lr*.44):Math.min(.021,ar*.44,lr*.46),extent=reach+handR+.065;
+const nx=2*Math.ceil(extent/step)+1,ny=Math.ceil((CY+Math.max(ry,ey+(headSize?.[1]||0))+.30)/step),nz=2*Math.ceil((Math.max(depth*1.24,footR*2.3,handR,.35)+.055)/step)+1;
+const plane=nx*ny,offset=[1,nx,plane],cells=new Int32Array(plane*nz).fill(-1),samples=new Float32Array(cells.length);
+const X0=-step*(nx-1)/2,Y0=-.16,Z0=-step*(nz-1)/2;
+for(let z=0,i=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++,i++)samples[i]=field(X0+x*step,Y0+y*step,Z0+z*step);
+const corners=[0,1,nx,nx+1,plane,plane+1,plane+nx,plane+nx+1];
+for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
+ const i=x+y*nx+z*plane,negative=samples[i]<0;
+ let k=1;while(k<8&&(samples[i+corners[k]]<0)===negative)k++;
+ if(k===8)continue;
+ let xx=0,yy=0,zz=0,count=0;
+ for(let j=0;j<7;j++)for(let t=0;t<3;t++){
+ const bit=1<<t;if(j&bit)continue;
+ const v=samples[i+corners[j]],w=samples[i+corners[j|bit]];if((v<0)===(w<0))continue;
+ const f=v/(v-w);xx+=(j&1)+(t===0?f:0);yy+=((j>>1)&1)+(t===1?f:0);zz+=(j>>2)+(t===2?f:0);count++;
+ }
+ const a=cells[i]=verts.length/3;
+ field(X0+(x+xx/count)*step,Y0+(y+yy/count)*step,Z0+(z+zz/count)*step,true);
+ for(let j=0;j<3;j++){
+ if((samples[i+offset[j]]<0)===negative)continue;
+ const u=offset[(j+1)%3],v=offset[(j+2)%3],b=cells[i-u],c=cells[i-u-v],d=cells[i-v];
+ if(b<0||c<0||d<0)throw Error('Body outside grid '+id);
+ if(negative)faces.push(a,b,c,a,c,d);else faces.push(a,d,c,a,c,b)
+ }
+}
+const solidCount=verts.length/3,solidIndices=faces.length;
+const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  const angles=[
  [[.54,.48],[.28,.47],.29,.12],[[.52,.82],[-1.11,-.23],-.14,.1],
  [[-.72,-.35],[-.16,.34],.10,-.14], [[-1.16,.14],[-1.12,-.4],.12,-.09],
@@ -1759,48 +1833,40 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const shoe=['#4baf44','#655cf5','#cbf24b','#23142f','#ef3546','#1c9186','#d2ec46',s>0?'#ed529f':'#2e62ff','#7ae9af','#338853','#9749d5',s>0?'#73efc8':'#ff9856',s>0?'#cc4331':'#ed9928',red,'#10babc','#549cef'][id];
  const hand=[red,'#ff6d30','#ffe599','#401e44','#ed3250','#ecda88',body,'#ffa3c8','#73f0b5','#89ce36',light,'#6cefc9','#ffdbab',red,'#11baba','#f65c94'][id];
  const bend=id===8?.17:id===7?-.14:id===3?-.10:0;
- if(id===13)for(let k=0;k<6;k++){
- const u=k/5,r=.087+.036*Math.cos(5*u)**2;
- egg([ax(u),AY,.044*u],[r,r,r],k%2?body:light,askin);
- egg([lx,leg*(1-u)+.099,0],[r*1.24,r*1.28,r*1.24],k%2?light:body,lskin)}
  if(id===12)for(let j=-1;j<=1;j++)egg([lx+j*.088,.078,.103],[.069,.079,.107],['#585278','#9dcfd2','#e8a32b'][j+1],K)
  if(id===14){egg([ax(.55),AY,0],[.19,.145,.14],sleeve,askin,0,0,.55)
  for(const d of [-1,1]){let x=s*.62,y=CY+d*.58;egg([s*.37,CY+d*.38,0],[.38,.14,.13],body,trunk,0,d*s*.8);egg([s*.515,CY+d*.49,0],[.137,.126,.15],red,trunk,0,d*s*.8,.5);egg([x,y,0],[.128,.097,.112],hand,trunk,0,d*s*.8);for(let j=-1;j<=1;j++)tube([[x,y,0],[x+s*.11,y+d*.11,0],[x+s*(.16+j*.058),y+d*(.16-j*.058),0]],[.025,.023],hand,trunk)}}
- const armStart=verts.length/3; tube([[ax(-.18),AY,0],[ax(.3),AY+bend,0],[ax(.7),AY-bend,.035],[tip,AY,.045]],[ar*1.42,ar*1.16,ar*1.01,ar,ar*.87,ar*.95,ar*.82],sleeve,askin,[6,10].includes(id)?1:0,42);
- roots.push([armStart,verts.length/3,s,true]); if(id===4){grid(40,32,(u,a)=>{const r=Math.sin(pi*u)**.55;return [ax(u-.02),AY-.22*r+.25*r*Math.cos(a)+.03*Math.cos(7*pi*u),.11*r*Math.sin(a)]},(x,y,z)=>mix('#ffbcba','#ea496b',Math.abs(x)),askin,0);}
+ if(id===4){grid(40,32,(u,a)=>{const r=Math.sin(pi*u)**.55;return [ax(u-.02),AY-.22*r+.25*r*Math.cos(a)+.03*Math.cos(7*pi*u),.11*r*Math.sin(a)]},(x,y,z)=>mix('#ffbcba','#ea496b',Math.abs(x)),askin,0);}
  const hr=ar*(id===1?1.96:id===10?1.12:id===7?1.6:1.15);
- egg([tip,AY,.045],[hr*1.03,hr,hr*.80],hand,F,id===10?1:0);
  if([0,1,3,7,12,14].includes(id))for(let k=-1;k<=1;k++)tube([[tip,AY+k*hr*.4,.055],[tip+s*hr,AY+k*hr*.8,.05],[tip+s*hr*(k===0?1.96:1.67),AY+k*hr*1.18,.054]],[hr*.33,hr*.29,hr*.24],hand,F,0,14);
- const legStart=verts.length/3;tube([[lx,leg+.18,0],[lx,leg*.77,0],[lx+(id===8?s*.14:0),leg*.36,0],[lx,.065,0]],[lr*1.4,lr*1.2,lr*1.02,lr,lr*.88,lr*.76,lr*.8],id===7?'#15132c':id===0?'#e42f32':id===3?'#ca3933':baseCol,lskin,id===6?1:0,40);
- roots.push([legStart,verts.length/3,s,false]);if(id===0)egg([lx,.20,.005],[.088,.185,.088],shoe,K,0,0,.44);
+ if(id===0)egg([lx,.20,.005],[.088,.185,.088],shoe,K,0,0,.44);
  const foot=id===2?.245:id===7?.141:id===0?.114:Math.min(lr*1.28,gap*.95);
- egg([lx,.086,foot*.45],[foot,foot*(id===2?.55:.72),foot*1.59],shoe,K,0,0,.75);
  if(id===2||id===7)for(let k=0;k<3;k++)egg([lx,.086+foot*.52,foot*(.57+.29*k)],[foot*.61,.014,.019],milk,K);
  }
  let fz=depth*Math.sqrt(Math.max(.1,1-(ey/ry)**2))*(1-taper*ey/ry);
  const hc=[0,HY,0];
  if(id===12){
  const beads=['#421b26','#fa7212','#475422','#ffecd2','#8bc5cc','#c22b17','#ffba11','#95422a','#feb235','#f6e9c3'];
- for(let j=0;j<10;j++){let t=pi*(.04+.92*j/9);egg([-.66*Math.cos(t),AY+.575+.656*Math.sin(t),.045],[.111,.115,.11],beads[j],'Head')}
+ for(const s of [-1,1])for(let j=0;j<5;j++){const t=pi*(.04+.92*j/9),dx=.66*Math.cos(t)-shoulder-arm*.5*Math.cos(.47),dy=.575+.656*Math.sin(t)-arm*.5*Math.sin(.47);egg([s*(shoulder+.5*arm+dx*Math.cos(1.49)+dy*Math.sin(1.49)),AY-dx*Math.sin(1.49)+dy*Math.cos(1.49),.045],[.111,.115,.11],beads[s>0?j:9-j],s>0?'ForearmL':'ForearmR')}
  egg([0,HY,.272],[.154,.138,.085],'#d4de57');fz=.357;
  for(let j=0;j<5;j++){let t=j*TAU/5;egg([.064*Math.sin(t),CY+.49+.064*Math.cos(t),.17],[.05,.1,.04],'#592c45','Head',0,-t)}
  }
- if(id===13){egg(hc,[.173,.16,.168],'#108ac6');fz=.17;for(let j=-1;j<=1;j++)egg([.08*j,HY+.126,0],[.042,.063,.042],'#179feb')}
- if(id===14){egg([0,CY,0],[.68,.268,.331],body,trunk);fz=.338;egg([0,CY+.66,0],[.223,.12,.2],red);egg([0,CY+.8,0],[.15,.15,.13],'#11baba');for(let j=-1;j<=1;j++)tube([[0,CY+.83,0],[j*.1,CY+.95,0],[j*.122,CY+1.055,0]],[.035,.026],'#11baba')}
+ if(id===13){fz=.17;for(let j=-1;j<=1;j++)egg([.08*j,HY+.126,0],[.042,.063,.042],'#179feb')}
+ if(id===14){fz=.338;egg([0,CY+.66,0],[.223,.12,.2],red);egg([0,CY+.8,0],[.15,.15,.13],'#11baba');for(let j=-1;j<=1;j++)tube([[0,CY+.83,0],[j*.1,CY+.95,0],[j*.122,CY+1.055,0]],[.035,.026],'#11baba')}
  if(id===15){egg([0,HY,depth-.032],[.205,.195,.113],'#ff456e');fz=depth+.084;for(let j=0;j<8;j++){let t=j*TAU/8;egg([.2*Math.cos(t),HY+.20*Math.sin(t),depth-.04],[.066,.022,.025],'#16214a','Head',0,t)}}
  if(id>=12)egg([0,HY-(id===12?.052:.077),fz],[.037,.011,.012],id===14?milk:ink)
 
  if(id===0){egg([-.10,CY+ry+.029,0],[.233,.042,.205],'#458523','Head',0,.28);egg([-.115,CY+ry+.118,0],[.155,.121,.145],'#96c72d','Head',0,.28,.73,.24);}
  if(id===1){for(let i=-1;i<=1;i++)egg([i*.11,CY+ry-.018,0],[.087,.12+.065*(1-Math.abs(i)),.086],i===0?'#ff5d38':'#5849ff','Head',0,-i*.34);}
- if(id===2){egg(hc,[.375,.32,.30],light,'Head',0,0,.84);fz=.302;for(let k=0;k<3;k++)egg([-.17+.17*k,HY+.245,0],[.097,.14+.056*(k===1),.10],k===1?yellow:body,'Head',0,.43-.42*k);}
+ if(id===2){fz=.302;for(let k=0;k<3;k++)egg([-.17+.17*k,HY+.245,0],[.097,.14+.056*(k===1),.10],k===1?yellow:body,'Head',0,.43-.42*k);}
  if(id===3){for(const s of [-1,1])egg([s*.64,HY+.02,-.025],[.135,.16,.085],'#ff8c39','Head',0,s*.19);}
  if(id===4){for(let k=0;k<4;k++)for(const s of [-1,1])egg([s*.067,CY-.13+k*.081,depth*.96],[.052,.054,.029],'#ffd1b9',trunk);}
- if(id===5){egg(hc,[.323,.28,.263],light,'Head');fz=.27;for(const s of [-1,1]){for(let i=-2;i<=2;i++){const u=i*.28;egg([s*(.235+.275*Math.cos(u)),HY+.06+.30*Math.sin(u),-.065],[.31,.115,.119],i%2?'#48d1ac':'#87e3c0','Head',0,s*u,1,.01); }egg([s*.355,HY+.05,.047],[.115,.155,.059],'#ff9c70','Head',0,s*.32);}}
+ if(id===5){fz=.27;for(const s of [-1,1]){for(let i=-2;i<=2;i++){const u=i*.28;egg([s*(.235+.275*Math.cos(u)),HY+.06+.30*Math.sin(u),-.065],[.31,.115,.119],i%2?'#48d1ac':'#87e3c0','Head',0,s*u,1,.01); }egg([s*.355,HY+.05,.047],[.115,.155,.059],'#ff9c70','Head',0,s*.32);}}
  if(id===6){for(const s of [-1,1])egg([s*.165,CY+ry-.025,0],[.115,.18,.13],'#608718','Head',1,-s*.28);for(let i=0;i<9;i++){let a=TAU*i/9;egg([.45*Math.cos(a),CY+.45*Math.sin(a),.255],[.037,.04,.042],'#ffe564',trunk);}}
- if(id===7){egg(hc,[.397,.24,.231],'#17132a','Head');fz=.236;for(let k=-2;k<=2;k++)egg([.134*k,HY+.19-.017*k*k,0],[.044,.105,.037],k%2?pink:yellow,'Head',0,-k*.4);}
- if(id===8){egg(hc,[.281,.282,.26],'#204cb9','Head',0,.12,1,-.18);fz=.26;
+ if(id===7){fz=.236;for(let k=-2;k<=2;k++)egg([.134*k,HY+.19-.017*k*k,0],[.044,.105,.037],k%2?pink:yellow,'Head',0,-k*.4);}
+ if(id===8){fz=.26;
  for(let i=0;i<11;i++){let a=-.77+i*.465,u=Math.cos(a),v=Math.sin(a),r=.59+.11*Math.sin(7*i);const tip=[r*u-.15*v,HY+r*v+.08*u,-.06];tube([[.17*u,HY+.16*v,0],[.39*u+.16*v,HY+.35*v-.12*u,-.065],[.46*u-.23*v,HY+.46*v+.18*u,-.10],tip],[.106,.08,.05,.038],(x,y,z)=>mix('#10256b','#72e7b5',smooth((Math.hypot(x,y-HY)-r+.14)/.15)),'Head');egg(tip,[.046,.045,.044],'#7deab7');}}
- if(id===9){egg(hc,[.26,.27,.20],'#ffb221');fz=.206;for(let k=0;k<9;k++){const a=k*TAU/9;egg([.343*Math.cos(a),HY+.34*Math.sin(a),-.054],[.249,.122,.117],k%3===0?'#fa4520':'#ff7426','Head',0,a,.91);}}
+ if(id===9){fz=.206;for(let k=0;k<9;k++){const a=k*TAU/9;egg([.343*Math.cos(a),HY+.34*Math.sin(a),-.054],[.249,.122,.117],k%3===0?'#fa4520':'#ff7426','Head',0,a,.91);}}
  if(id===10){egg([0,HY,fz-.013],[.268,.151,.084],'#ec4b68');fz+=.075;for(const s of [-1,1])egg([s*.177,HY-.036,fz-.015],[.064,.062,.04],'#ff3442');}
  if(id===11){for(let k=-3;k<=3;k++){const a=.37*k,tip=[.54*Math.sin(a),CY+.76*Math.cos(a)+.13,0];tube([[.27*Math.sin(a),CY+.4*Math.cos(a),0],[.43*Math.sin(a),CY+.62*Math.cos(a),.06],tip],[.058,.037,.031],body);egg(tip,[.081,.083,.083],k%2?'#7cf2cb':'#fdda19');}}
  const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.075,.035,0,.01],[2,.097,.032,.006,-.007],[2,.103,.064,-.01,.013],[2,.051,.016,0,0],[2,.043,.022,0,.004],[2,.103,.043,.008,0],[2,.063,.048,.006,.002]][id];
@@ -1820,30 +1886,7 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const attr=(name,array,n)=>g.setAttribute(name,new THREE.BufferAttribute(array,n));
  attr('position',new Float32Array(verts),3);attr('color',new Float32Array(cols),3);attr('skinIndex',new Uint16Array(keys),4);attr('skinWeight',new Float32Array(weights),4);attr('mokaPile',new Float32Array(fuzz),1);
  g.setIndex(faces);g.computeVertexNormals();
- // Match normals on both sides of each seam using the same implicit torso and limb fields.
- if(id!==13){
- const normal=g.attributes.normal, power=2/exponent;
- function field(x,y,z){
- const h=(y-CY)/ry,k=Math.max(.25,1-taper*h);
- return rx*((Math.abs(x/(rx*k))**power+Math.abs(z/(depth*k))**power+Math.abs(h)**power)**(1/power)-1)
- }
- for(const [lo,hi,s,upper] of roots){
- const radius=upper?ar:lr,band=Math.min(.096,radius*1.14);
- for(let j=0;j<hi;j++){
- if(j===torsoCount)j=lo;
- const x=verts[3*j],y=verts[3*j+1],z=verts[3*j+2];
- if(upper?(x*s<shoulder-.10||Math.abs(y-AY)>radius*2.4):(y>leg+.11||s*x<0))continue;
- const a=upper?0:x-s*gap,b=upper?y-AY:0,d=z-(upper?.009:0);
- const delta=field(x,y,z)-(Math.hypot(a,b,d)-radius*1.07);
- if(Math.abs(delta)>band)continue;
- const e=.001,N=V(field(x+e,y,z)-field(x-e,y,z),field(x,y+e,z)-field(x,y-e,z),field(x,y,z+e)-field(x,y,z-e)).normalize();
- const target=N.lerp(V(a,b,d).normalize(),smooth(.5+.5*delta/band)).normalize();
- const out=V(normal.getX(j),normal.getY(j),normal.getZ(j)).lerp(target,1-smooth((Math.abs(delta)/band-.25)/.75)).normalize();
- normal.setXYZ(j,out.x,out.y,out.z);
- }
- }
- }
- g.computeBoundingSphere();g.computeBoundingBox();M.geometry.dispose();M.geometry=g;M.boundingBox=null;M.boundingSphere=null;M.bind(M.skeleton);M.skeleton.update();
+ g.userData.solidCount=solidCount;g.userData.solidIndices=solidIndices;g.computeBoundingSphere();g.computeBoundingBox();M.geometry.dispose();M.geometry=g;M.boundingBox=null;M.boundingSphere=null;M.bind(M.skeleton);M.skeleton.update();
  mokaExampleFinish(av,spec[3]);av.model.userData.studioBody=true;av.artPose=pose;if(posed)applyPose(av,pose);mokaFurSync(av,spec[3],true);return av;
 }
 function mokaExampleFinish(av,finish){
