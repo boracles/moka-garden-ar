@@ -668,31 +668,27 @@ ui('brush-shape').addEventListener('change',updateBrushHint);
 const bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();
 const smoothForm=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
 
-const mokaOriginalSide=[[0,2.18],[.19,2.12],[.30,1.96],[.29,1.77],[.23,1.62],[.33,1.55],[.53,1.59],[.77,1.63],[.97,1.64],[1.055,1.56],[1.02,1.45],[.85,1.36],[.64,1.29],[.42,1.22],[.36,1.08],[.38,.89],[.45,.65],[.52,.38],[.53,.17],[.44,.095],[.32,.14],[.24,.30],[.16,.53],[.085,.68],[0,.73]];
-const mokaProfiles={
- pebble:{depth:.47,center:1.12,side:[[0,2.02],[.29,1.99],[.52,1.89],[.68,1.72],[.75,1.52],[.76,1.40],[.85,1.37],[.92,1.26],[.94,1.13],[.9,1.04],[.84,1.03],[.79,1.10],[.76,1.16],[.75,1.07],[.73,.87],[.67,.66],[.52,.48],[.48,.31],[.50,.19],[.45,.10],[.28,.095],[.18,.14],[.145,.26],[.07,.35],[0,.37]]},
- seed:{depth:.44,center:1.20,side:[[0,2.34],[.14,2.29],[.25,2.14],[.33,1.96],[.43,1.73],[.51,1.53],[.62,1.43],[.68,1.31],[.70,1.18],[.66,1.06],[.60,1.03],[.55,1.14],[.53,1.23],[.53,1.06],[.54,.86],[.51,.65],[.44,.46],[.40,.30],[.42,.17],[.37,.095],[.23,.09],[.16,.14],[.13,.28],[.065,.39],[0,.40]]},
- tower:{depth:.34,center:1.33,side:[[0,2.55],[.24,2.49],[.38,2.35],[.42,2.11],[.43,1.87],[.43,1.67],[.51,1.58],[.57,1.42],[.60,1.26],[.56,1.15],[.50,1.14],[.44,1.25],[.43,1.43],[.43,1.28],[.43,1.10],[.41,.86],[.38,.62],[.35,.4],[.36,.22],[.32,.12],[.21,.10],[.14,.16],[.105,.31],[.045,.40],[0,.41]]},
- round:{depth:.53,center:1.05,side:[[0,1.92],[.33,1.90],[.57,1.80],[.74,1.65],[.84,1.48],[.90,1.33],[.99,1.30],[1.07,1.22],[1.10,1.09],[1.04,1.00],[.96,1.00],[.90,1.08],[.87,1.15],[.88,1.02],[.83,.79],[.75,.59],[.62,.42],[.57,.28],[.58,.16],[.51,.10],[.32,.10],[.24,.13],[.18,.24],[.08,.30],[0,.32]]},
- wavy:{depth:.48,center:1.17,side:[[0,2.19],[.28,2.22],[.5,2.10],[.53,1.89],[.48,1.72],[.55,1.57],[.68,1.54],[.76,1.42],[.77,1.27],[.72,1.16],[.65,1.16],[.57,1.27],[.57,1.35],[.62,1.17],[.66,.96],[.62,.75],[.53,.55],[.46,.37],[.47,.20],[.40,.11],[.26,.10],[.18,.14],[.14,.29],[.065,.37],[0,.39]]},
- asym:{depth:.48,center:1.14,side:[[0,2.12],[.31,2.14],[.55,1.99],[.70,1.80],[.72,1.61],[.68,1.43],[.81,1.42],[.90,1.33],[.92,1.19],[.86,1.08],[.79,1.07],[.73,1.17],[.69,1.24],[.68,1.05],[.65,.88],[.59,.65],[.53,.46],[.46,.30],[.48,.16],[.41,.10],[.26,.10],[.17,.15],[.13,.28],[.05,.36],[0,.38]]}
-};
+
+// A monotonic volume warp: the five branches of the starfish and their skinning
+// remain in the same vertex order, with no re-tessellation or crossing surfaces.
 function mokaRoundedShape(form,base){
- const profile=mokaProfiles[form];if(!profile)return base.slice();
- const outline=side=>[...side,...side.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
- const orig=new THREE.CatmullRomCurve3(outline(mokaOriginalSide).map(([x,y])=>new THREE.Vector3(x,y,0)),true);
- const shape=outline(profile.side).map(([x,y])=>new THREE.Vector3(x+(form==='asym'?.135*Math.sin(y*2.4):form==='seed'?.12*Math.pow(y/2.4,3):0),y,0));
- const curve=new THREE.CatmullRomCurve3(shape,true),slices=240,rings=96,cy=profile.center;
- orig.arcLengthDivisions=slices*4;
- const rim=Array.from({length:slices},(_,i)=>curve.getPoint(orig.getUtoTmapping(i/slices)));
- const seg=rim.map((a,i)=>{const b=rim[(i+1)%slices],dx=b.x-a.x,dy=b.y-a.y;return [a.x,a.y,dx,dy,dx*dx+dy*dy||1]});
- function depthAt(x,y,cos){let d=Infinity;for(const [ax,ay,dx,dy,k] of seg){const f=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/k));d=Math.min(d,(x-ax-dx*f)**2+(y-ay-dy*f)**2);}const t=Math.min(profile.depth,Math.sqrt(d));return Math.min(Math.abs(cos)*profile.depth,Math.sqrt(t*(2*profile.depth-t)));}
- const out=new Float32Array(base.length),centerX=form==='asym'?.04:0;let j=0;
- const put=(x,y,z)=>{out[j++]=x;out[j++]=y;out[j++]=z;};
- put(centerX,cy,depthAt(centerX,cy,1));
- for(let ring=1;ring<rings;ring++){const a=Math.PI*ring/rings,r=Math.sin(a),cos=Math.cos(a);for(const b of rim){const x=centerX+(b.x-centerX)*r,y=cy+(b.y-cy)*r;put(x,y,ring===rings/2?0:Math.sign(cos)*depthAt(x,y,cos));}}
- put(centerX,cy,-depthAt(centerX,cy,1));
- return j===out.length?out:base.slice();
+ const out=base.slice();if(form==='default'||!form)return out;
+ const bell=(v,c,w)=>Math.exp(-Math.pow((v-c)/w,2));
+ for(let i=0;i<base.length;i+=3){
+  const x=base[i],y=base[i+1],z=base[i+2],a=Math.abs(x),sign=Math.sign(x);
+  const core=.38*Math.tanh(a/.38),limb=a-core,head=bell(y,1.91,.33),belly=bell(y,.98,.60);
+  let body=1,arm=1,height=1,depth=1,shift=0,dy=0;
+  if(form==='pebble'){body=1.48+.55*head+.18*belly;arm=.73;height=.90;depth=1.55+.35*belly;dy=-.13*Math.sin(Math.PI*Math.min(y/1.55,1));}
+  if(form==='seed'){body=1.12+.65*head+.28*belly;arm=.88;height=1.03;depth=1.55+.28*head;shift=.11*Math.pow(y/2.18,4);}
+  if(form==='tower'){body=.74+.25*head+.13*belly;arm=.91;height=1.14;depth=1.32;shift=.08*Math.sin(y*1.6);}
+  if(form==='round'){body=1.65+.4*head+.46*belly;arm=.68;height=.86;depth=1.78+.4*belly;dy=-.15*Math.sin(Math.PI*Math.min(y/1.55,1));}
+  if(form==='wavy'){body=1.25+.25*Math.sin(y*6.0)+.23*head;arm=.94;height=1.02;depth=1.58+.12*Math.cos(y*6);shift=.055*Math.sin(y*5);}
+  if(form==='asym'){body=1.30+.30*Math.sin(y*3.8)+.25*head;arm=1.02;height=1.0;depth=1.50;shift=.17*Math.sin(y*2.6)*Math.min(1,y/.8);dy=.075*sign*Math.min(1,a/.6);}
+  out[i]=sign*(core*body+limb*arm)+shift;
+  out[i+1]=height*y+dy;
+  out[i+2]=z*depth;
+ }
+ return out;
 }
 function applyBodyForm(form){
  if(showingExample||step!=='make'||avatar.parts.size||avatar.decorations.length)return;
@@ -702,11 +698,13 @@ function applyBodyForm(form){
 function applyBodyPattern(style){
  if(!style||showingExample||step!=='make')return;
  const mesh=avatar.bodyMesh,p=mesh.geometry.getAttribute('position'),colors=mesh.geometry.getAttribute('color'),old=colors.array.slice(),next=old.slice();
- const pal={ocean:['#153FA5','#16C8C1','#FF834C'],sunset:['#F8CA3E','#ED5B64','#823CAB'],confetti:['#FF60A9','#FFD641','#548BE0'],leaf:['#345E35','#91CE57','#D9B9F3']}[style];
+ const pal={ocean:['#153FA5','#16C8C1','#FF834C'],sunset:['#F8CA3E','#ED5B64','#823CAB'],confetti:['#FF60A9','#FFD641','#548BE0'],leaf:['#345E35','#91CE57','#D9B9F3'],patchwork:['#605AD9','#F49AC1','#56CDBC'],spots:['#234775','#F6CF55','#E9788B']}[style];
  const c=pal.map(v=>new THREE.Color(v)),mix=c[0].clone();
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),phase=Math.atan2(z,x),wave=Math.sin(y*8+phase*1.8+.7*Math.sin(x*7));
   let t=style==='sunset'?smoothForm(y,.0,2.3)*2:style==='leaf'?1+Math.sin(x*9+y*8)*Math.cos(z*8-y*3):style==='confetti'?1.0+wave:1+Math.sin(y*8+phase*2.5);
+  if(style==='patchwork'){const side=x<0?.10:1.82;const arms=smoothForm(Math.abs(x),.37,.81)*smoothForm(y,1.14,1.43);const feet=1-smoothForm(y,.30,.87),head=smoothForm(y,1.50,1.88);t=(1-arms)*(1-feet)*(.74+1.10*head)+arms*side+feet*(x<0?1.9:.15)+.11*Math.sin(12*y+7*z);}
+  if(style==='spots'){const cell=Math.sin(x*29+Math.sin(y*5))*Math.sin(y*26+Math.sin(z*7))*Math.cos(z*25+x*3);t=cell>.51?1.77:cell>.25?1.04:.12;}
   t=Math.max(0,Math.min(1.999,t));const j=Math.floor(t);mix.copy(c[j]).lerp(c[j+1],t-j);mix.toArray(next,i*3);
  }
  restoreBrushAttribute(mesh,'color',next);updateClayFusion(avatar.model);rememberEdit({attribute:'color',changes:new Map([[mesh,old]])});ui('body-pattern').value='';
