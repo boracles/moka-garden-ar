@@ -261,9 +261,27 @@
           <div class="marker-controls">
             <label for="work-date">수업 날짜</label>
             <input type="date" id="work-date" required>
-            <label for="marker-number">내 QR 번호</label>
+            <label for="marker-number">종이 QR과 같은 번호를 골라요</label>
             <input type="text" id="marker-number" inputmode="numeric" maxlength="2" placeholder="예: 07" aria-describedby="marker-number-help" autocomplete="off">
-            <p id="marker-number-help" aria-live="polite">01번부터 10번까지 입력할 수 있어요.</p>
+            <div id="paper-qr" role="group" aria-label="종이 QR과 같은 번호를 골라요"></div>
+<style>
+#paper-qr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;grid-column:1/-1;margin:6px 0}
+#paper-qr button{min-width:0;min-height:44px;padding:0;font-size:16px;font-weight:700;border:1px solid #a1c9ba;background:white;color:#165845;border-radius:12px}
+#paper-qr button[aria-pressed=true]{background:#175942;color:white;border-color:#175942}
+</style>
+<script>
+(()=>{
+const field=document.getElementById('marker-number'),grid=document.getElementById('paper-qr');
+function sync(){for(const b of grid.children)b.setAttribute('aria-pressed',String(Number(field.value)===Number(b.textContent)))}
+for(let i=1;i<=10;i++){
+ const b=document.createElement('button');b.type='button';b.textContent=String(i).padStart(2,'0');
+ b.onclick=()=>{if(field.disabled||field.readOnly||field.value===b.textContent)return;field.value=b.textContent;field.dispatchEvent(new Event('input',{bubbles:true}))};
+ grid.appendChild(b)
+}
+field.addEventListener('input',sync);window.addEventListener('pageshow',sync);sync()
+})();
+</script>
+<p id="marker-number-help" aria-live="polite">01번부터 10번까지 입력할 수 있어요.</p>
           </div>
           <label for="place-note">고른 자리와 그 이유</label>
           <textarea id="place-note" rows="3" maxlength="180" placeholder="이 자리를 고른 이유를 적어요."></textarea>
