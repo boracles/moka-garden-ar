@@ -632,7 +632,7 @@ function updateBrushHint() {
     fill:'누른 부분을 통째로 칠하기',
     blend:'문질러 색을 번지게 하기',
     decor:'누른 곳에 장식 붙이기 · 끌면 이어서 붙어요',
-    face:'눈과 입 모양을 골라 얼굴에 붙이기',
+    face:ui('face-shape').value==='face-raised'?'원하는 얼굴 형태를 볼록하게 빚기':'점토에 원하는 얼굴 형태 직접 새기기',
     tint:'누른 곳부터 색이 스며들게',
   };
   ui('stage-hint').textContent=hints[tool]+' · 빈 곳은 끌어서 돌리기';
@@ -693,39 +693,41 @@ function applyBodyPattern(style){
  }
  restoreBrushAttribute(mesh,'color',next);updateClayFusion(avatar.model);rememberEdit({attribute:'color',changes:new Map([[mesh,old]])});ui('body-pattern').value='';
 }
-function carveClayMouth(hit){
- const mesh=hit.object,geo=mesh.geometry,ps=geo.getAttribute('position'),cs=geo.getAttribute('color');
- if(!ps||!cs||!hit.face)return false;
+function carveClayFeature(hits){
  const kind=ui('face-shape').value,size=Number(ui('face-size').value);
- const center=mesh.worldToLocal(hit.point.clone()),normal=hit.face.normal.clone().normalize();
- let right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal);
- if(right.lengthSq()<.01)right.crossVectors(new THREE.Vector3(0,0,1),normal);
- right.normalize();const up=new THREE.Vector3().crossVectors(normal,right).normalize();
- const old=ps.array.slice(),col=cs.array.slice(),next=old.slice(),paint=col.slice(),d=new THREE.Vector3();
- const width=.15*size,depth=.063*size,thick=.033*size;
- let count=0;
- for(let i=0;i<ps.count;i++){
-  d.set(old[i*3],old[i*3+1],old[i*3+2]).sub(center);
-  const u=d.dot(right),v=d.dot(up),w=d.dot(normal);
-  if(Math.abs(u)>width+thick||Math.abs(v)>.16*size||Math.abs(w)>.12*size)continue;
-  let weight;
-  if(kind==='face-o'){let rr=Math.sqrt((u/(width*.66))**2+(v/(width*.78))**2);weight=1-smoothForm(rr,.39,1.0);}
-  else {const bend=kind==='face-smile'?1:kind==='face-frown'?-1:0;const line=bend*.065*size*((u/width)**2-.5); weight=Math.exp(-Math.pow((v-line)/thick,2)*2)*(1-smoothForm(Math.abs(u),width*.72,width+thick));}
-  weight*=1-smoothForm(Math.abs(w),.065*size,.12*size);
-  if(weight<.035)continue;
-  count++;for(let k=0;k<3;k++){next[i*3+k]-=normal.getComponent(k)*depth*weight;paint[i*3+k]*=1-.57*weight;}
+ const positions=new Map(),colors=new Map();
+ for(const hit of hits){
+  const mesh=hit.object,geo=mesh.geometry,ps=geo.getAttribute('position'),cs=geo.getAttribute('color');
+  if(!ps||!cs||!hit.face)continue;
+  const center=mesh.worldToLocal(hit.point.clone()),normal=hit.face.normal.clone().normalize();
+  let right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal);
+  if(right.lengthSq()<.01)right.crossVectors(new THREE.Vector3(0,0,1),normal);
+  right.normalize();const up=new THREE.Vector3().crossVectors(normal,right).normalize();
+  const old=ps.array.slice(),col=cs.array.slice(),next=old.slice(),paint=col.slice(),d=new THREE.Vector3();
+  const eye=kind==='face-round'||kind==='face-oval',width=(eye?.068:.14)*size,depth=(eye?.052:.064)*size,thick=.026*size;
+  let count=0;
+  for(let i=0;i<ps.count;i++){
+   d.set(old[i*3],old[i*3+1],old[i*3+2]).sub(center);
+   const u=d.dot(right),v=d.dot(up),w=d.dot(normal);
+   if(Math.abs(u)>width+thick||Math.abs(v)>.16*size||Math.abs(w)>.12*size)continue;
+   let weight;
+   if(eye||kind==='face-o'){let rx=eye?width:width*.66,ry=kind==='face-oval'?width*1.48:kind==='face-o'?width*.78:width;let rr=Math.sqrt((u/rx)**2+(v/ry)**2);weight=1-smoothForm(rr,.25,1.0);}
+   else {const bend=kind==='face-smile'?1:kind==='face-frown'?-1:0;const line=bend*.065*size*((u/width)**2-.5);weight=Math.exp(-Math.pow((v-line)/thick,2)*2)*(1-smoothForm(Math.abs(u),width*.72,width+thick));}
+   weight*=1-smoothForm(Math.abs(w),.055*size,.11*size);
+   if(weight<.035)continue;count++;
+   for(let k=0;k<3;k++){next[i*3+k]-=normal.getComponent(k)*depth*weight;paint[i*3+k]*=1-(eye?.66:.53)*weight;}
+  }
+  if(!count)continue;
+  if(!positions.has(mesh)){positions.set(mesh,old);colors.set(mesh,col);}
+  restoreBrushAttribute(mesh,'position',next);restoreBrushAttribute(mesh,'color',paint);
  }
- if(!count)return false;
- restoreBrushAttribute(mesh,'position',next);restoreBrushAttribute(mesh,'color',paint);invalidateBodyRig();updateClayFusion(avatar.model);
- rememberEdit({attribute:'position',changes:new Map([[mesh,old]]),extraColors:new Map([[mesh,col]])});return true;
+ if(!positions.size)return;
+ invalidateBodyRig();updateClayFusion(avatar.model);rememberEdit({attribute:'position',changes:positions,extraColors:colors});
 }
 ui('body-form').addEventListener('change',()=>applyBodyForm(ui('body-form').value));
 ui('body-pattern').addEventListener('change',()=>applyBodyPattern(ui('body-pattern').value));
 
-ui('face-shape').addEventListener('change',()=>{
-  const shape=ui('face-shape').value;
-  ui('face-color').value=shape==='face-cheek'?'#ee8b9e':shape==='face-heart'?'#da4c42':'#282e31';
-});
+ui('face-shape').addEventListener('change',updateBrushHint);
 ui('finish').addEventListener('change',()=>{
   invalidateRegistration();
   setFinish(ui('finish').value);
@@ -907,8 +909,8 @@ if (renderer) {
       updateClayFusion(avatar.model);
       return;
     }
-    if (tool==='face' && ui('mouth-style').value==='carve' && ['face-smile','face-o','face-flat','face-frown'].includes(ui('face-shape').value)) {carveClayMouth(hit);return;}
-    if (tool==='decor' || tool==='face') {
+    if (tool==='face' && !['face-free','face-raised'].includes(ui('face-shape').value)) {carveClayFeature(brushHits(hit));return;}
+    if (tool==='decor') {
       const decor=stampDecor(brushHits(hit));
       if (!decor.length) return;
       canvas.setPointerCapture(event.pointerId);
@@ -920,7 +922,7 @@ if (renderer) {
     canvas.setPointerCapture(event.pointerId);
     brush={
       id:event.pointerId,x:event.clientX,y:event.clientY,changes:new Map(),
-      tool:tool==='sculpt'?ui('sculpt-direction-in').checked?'push':'pull':tool,
+      tool:tool==='face'?(ui('face-shape').value==='face-raised'?'pull':'push'):tool==='sculpt'?ui('sculpt-direction-in').checked?'push':'pull':tool,
       attribute:tool==='paint'||tool==='blend'?'color':'position',
       symmetry:symmetry.checked,
       radius:radius(),
@@ -937,7 +939,7 @@ if (renderer) {
       brush.changes=grab.changes;
       canvas.classList.add('grabbing-clay');
     }
-    if (tool==='paint') makeMark(hits,1);
+    if (tool==='paint'||tool==='face') makeMark(hits,tool==='face'?9:1);
   },true);
   canvas.addEventListener('pointermove',event=>{
     if (step!=='make'||showingExample||transientOrbit!==null) return;
