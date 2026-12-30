@@ -4605,7 +4605,11 @@ async function mokaCaptureExample(av,spec){
  for(const child of fn.children)if(child.isLight){const light=child.clone();light.intensity*=light.isHemisphereLight?.38:.65;art.add(light);}art.environmentIntensity=.36;
  art.add(av.model);art.updateMatrixWorld(true);av.model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
  const bb=new Cn().setFromObject(av.model,true),center=bb.getCenter(new w()),size=bb.getSize(new w()),r=Math.max(size.x,size.y,size.z)*.60;
- const cam=new qr(-r,r,r,-r,.1,30);cam.position.copy(center).add(new w(spec[8],.25,6));cam.lookAt(center);
+ const cam=new qr(-r,r,r,-r,.1,30);cam.position.copy(center).add(new w(spec[8],.25,6));const turnView=new URLSearchParams(location.search).get('viewpoint');
+ if(['front','side','back'].includes(turnView)){
+   cam.position.copy(center);cam.position[turnView==='side'?'x':'z']+=turnView==='back'?-6:6;
+ }
+ cam.lookAt(center);
  const pixel=xt.getPixelRatio(),ow=xt.domElement.width/pixel,oh=xt.domElement.height/pixel;
  let frame=document.createElement('canvas');frame.width=1024;frame.height=1024;const ctx=frame.getContext('2d',{willReadFrequently:true});
  const exp=xt.toneMappingExposure;try{xt.toneMappingExposure=.73;xt.setPixelRatio(1);xt.setSize(1024,1024,false);xt.render(art,cam);ctx.drawImage(xt.domElement,0,0);}
