@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f3eb">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&display=swap">
+  <title>또 다른 나 · 나다움을 찾아 AR로 띄우는 워크숍</title>
+  <script type="module" crossorigin src="./assets/moka-soft-v2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ClVKoCsT.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark"><span class="logo-blob" aria-hidden="true"></span>또 다른 나 AR 워크숍</div>
+    <nav aria-label="워크숍 단계" class="steps">
+      <button type="button" data-step="make" aria-current="step"><span>1</span> 형태 빚기</button>
+      <button type="button" data-step="move"><span>2</span> 동작 녹화</button>
+      <button type="button" data-step="ability"><span>3</span> 기능 붙이기</button>
+      <button type="button" data-step="place"><span>4</span> AR로 띄우기</button>
+    </nav>
+    <div class="garden-tools">
+      <button type="button" id="view-garden" class="secondary">지난 작품 보기</button>
+      <a href="?qr=1" id="open-marker-print">교사용 QR 10장</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="hero-art" aria-hidden="true">
+        <span class="blob blob-a"></span><span class="blob blob-b"></span><span class="blob blob-c"></span>
+        <span class="hero-outline">Another Me</span>
+      </div>
+      <div class="hero-title"><p class="kicker">나다움을 찾아 AR로 띄우는 워크숍</p><h1>또 다른 나</h1></div>
+      <p id="intro-copy">나를 나답게 하는 모습은 뭘까요? 내 특징과 성격을 몸의 모양에 담아 ‘또 다른 나’를 만들어 봐요.</p>
+    </div>
+
+    <div class="workspace sculpt-mode" id="workspace">
+      <aside class="tool-rail" id="brush-rail" aria-label="스컬핑 도구">
+        <button type="button" data-tool="sculpt" aria-pressed="true"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 .01 0M8 12h8m-4-4v8"/></svg></span>부풀리기</button>
+        <button type="button" data-tool="grab" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-5-5 5 5-5 5M8 7l-5 5 5 5"/></svg></span>잡아당기기</button>
+        <button type="button" data-tool="smooth" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 10q5-6 10 0t10 0M2 16q5-6 10 0t10 0"/></svg></span>다듬기</button>
+        <button type="button" data-tool="paint" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 14 18 3q4-2 3 2L11 16M9 14q-5-1-6 7 9 0 8-5Z"/></svg></span>칠하기</button>
+        <button type="button" data-tool="fill" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12 13 3l8 9-9 8Z M5 2l8 8M2 13q-3 5 1 5t-1-5"/></svg></span>통째로 칠하기</button>
+        <button type="button" data-tool="blend" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5a7 7 0 1 0 .01 0M15 5a7 7 0 1 0 .01 0"/></svg></span>번지기</button>
+        <button type="button" data-tool="tint" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2Q-2 18 12 22Q26 18 12 2ZM8 15q0 3 3 3"/></svg></span>물들이기</button>
+        <button type="button" data-tool="decor" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg></span>장식 찍기</button>
+        <button type="button" data-tool="face" aria-pressed="false"><span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 .01 0M8 10h1m6 0h1m-8 4q4 5 8 0"/></svg></span>얼굴 만들기</button>
+      </aside>
+      <section class="studio" aria-label="캐릭터 미리 보기">
+        <div id="viewport" class="viewport" aria-label="편집할 3D 캐릭터"></div>
+        <div id="brush-cursor" class="brush-cursor" hidden></div>
+        <div id="mirror-cursor" class="brush-cursor mirror-cursor" hidden></div>
+        <div class="stage-toolbar" id="stage-toolbar">
+          <button type="button" id="undo" disabled>되돌리기</button>
+          <button type="button" id="show-example" aria-pressed="false">예시 보기</button>
+          <select id="pose" aria-label="포즈"><option value="rest">기본 자세</option><option value="wave">손 흔들기</option><option value="cheer">만세</option><option value="down">팔 내리기</option><option value="tilt">갸웃</option></select>
+          <button type="button" id="save-picture">그림 저장</button>
+        </div>
+        <div class="studio-meta"><span id="stage-label">내 점토 인형</span><span id="stage-hint">표면을 문질러 볼록하게 · 빈 곳은 끌어서 돌리기</span></div>
+        <p id="clay-fusion-status" class="clay-fusion-status" role="status" hidden></p>
+        <p id="graphics-error" class="graphics-error" hidden>이 기기에서 3D 화면을 열 수 없어요. 브라우저의 WebGL 지원을 확인해 주세요.</p>
+        <div id="camera-tile" class="camera-tile" hidden>
+          <video id="motion-video" autoplay muted playsinline aria-label="동작 촬영 미리 보기"></video>
+          <span>카메라 미리 보기</span>
+        </div>
+      </section>
+
+      <aside class="control-panel" aria-label="단계별 활동">
+        <section id="panel-make" class="panel">
+          <div id="sculpt-options">
+            <fieldset class="part-settings" id="body-form-settings"><legend>몸 빚기</legend><label for="body-form">몸 모양</label><select id="body-form"><option value="basic">기본</option><option value="pebble">조약돌 같은 몸</option><option value="seed">씨앗 같은 몸</option><option value="tower">길쭉하게</option><option value="round">통통하게</option><option value="wavy">울퉁불퉁하게</option><option value="asym">비대칭으로</option></select><details style="margin:12px 0 4px;grid-column:1 / -1"><summary style="cursor:pointer;font-weight:600">몸의 비율 바꾸기</summary><div style="display:grid;gap:8px;margin-top:10px"><div class="brush-control"><label for="body-head-size">머리 크기</label><input id="body-head-size" type="range" min="75" max="155" value="100" step="5"></div><div class="brush-control"><label for="body-width">몸통 폭</label><input id="body-width" type="range" min="75" max="145" value="100" step="5"></div><div class="brush-control"><label for="body-arm-length">팔 길이</label><input id="body-arm-length" type="range" min="65" max="160" value="100" step="5"></div><div class="brush-control"><label for="body-leg-length">다리 길이</label><input id="body-leg-length" type="range" min="70" max="150" value="100" step="5"></div></div></details><p class="part-settings-hint">비율은 점토를 붙이기 전에 먼저 정해요.</p></fieldset>
+            <fieldset class="brush-settings">
+              <legend>붓</legend>
+              <div class="brush-direction" id="brush-shape" role="group" aria-label="빚는 방향">
+                <label><input type="radio" name="sculpt-direction" checked> 볼록하게</label>
+                <label><input type="radio" name="sculpt-direction" id="sculpt-direction-in"> 오목하게</label>
+              </div>
+              <div class="brush-control"><label for="brush-size">크기</label><input id="brush-size" type="range" min="1" max="10" value="5"></div>
+              <div class="brush-control"><label for="brush-strength">세기</label><input id="brush-strength" type="range" min="1" max="10" value="6"></div>
+              <label class="brush-symmetry"><input type="checkbox" id="brush-symmetry" checked> 좌우 대칭</label>
+            </fieldset>
+            <fieldset class="part-settings" id="decor-options" hidden>
+              <legend>장식 찍기</legend>
+              <label for="decor-shape">모양</label>
+              <select id="decor-shape"><option value="star">별</option><option value="flower">꽃</option><option value="heart">하트</option><option value="dot">동그라미</option><option value="bow">리본</option><option value="eye">눈</option><option value="knob">방울 돌기</option><option value="coral">산호</option><option value="cone">고깔</option><option value="spike">가시</option><option value="bubble">뽀글뽀글</option><option value="fur">털</option></select>
+              <select id="decor-size" aria-label="크기"><option value="0.7">작게</option><option value="1" selected>보통</option><option value="1.6">크게</option></select>
+              <p class="part-settings-hint">고른 색으로 누른 곳에 붙어요.</p>
+            </fieldset>
+            <fieldset class="part-settings" id="face-options" hidden>
+              <legend>얼굴 만들기</legend>
+              <label for="face-shape">도구</label>
+              <select id="face-shape"><option value="face-free">자유롭게 새기기</option><option value="face-raised">자유롭게 빚기</option><optgroup label="점토에 홈 만들기"><option value="face-round">오목한 점</option><option value="face-oval">타원 홈</option><option value="face-smile">곡선 홈</option><option value="face-frown">반대 곡선 홈</option><option value="face-o">둥근 홈</option><option value="face-flat">일자 홈</option></optgroup></select>
+              <select id="face-size" aria-label="얼굴 장식 크기"><option value="0.7">작게</option><option value="1" selected>보통</option><option value="1.6">크게</option></select>
+              
+              <p class="part-settings-hint">표면에 원하는 얼굴을 직접 그리듯 새기거나 볼록하게 빚어요. 얼굴은 정해진 위치에 만들 필요가 없어요.</p>
+            </fieldset>
+            <fieldset>
+              <legend>색 고르기</legend>
+              <div id="colors" class="colors" role="group" aria-label="기본 색"></div>
+              <label class="custom-paint">직접 고르기 <input type="color" id="custom-color"></label>
+              <div class="finish-setting"><label for="body-pattern">색 무늬</label><select id="body-pattern"><option value="">직접 칠하기</option><option value="ocean">바다 소용돌이</option><option value="sunset">노을 그라데이션</option><option value="confetti">알록달록 물결</option><option value="leaf">숲의 얼룩</option><option value="patchwork">다섯 부분 색 조합</option><option value="spots">컬러 도트</option></select></div>
+              <div class="finish-setting"><label for="finish">질감</label>
+                <select id="finish"><option value="clay">도자기</option><option value="glossy">반들반들</option><option value="pearl">무지개 펄</option><option value="velvet">보송보송 · 펠트</option><option value="fur">보송보송 · 촘촘한 솜털</option><option value="furLong">복슬복슬 · 폭신한 털</option><option value="glass">반투명 · 이슬</option><option value="dreamy">몽글몽글</option></select>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>점토 붙이기</legend>
+              <div class="part-grid">
+                <button type="button" data-part="headShape" class="secondary">＋ 머리 모양</button>
+                <button type="button" data-part="ears" class="secondary">＋ 귀·더듬이</button>
+                <button type="button" data-part="nose" class="secondary">＋ 코</button>
+                <button type="button" data-part="tail" class="secondary">＋ 꼬리</button>
+                <button type="button" data-part="hands" class="secondary">＋ 손</button>
+                <button type="button" data-part="feet" class="secondary">＋ 발</button>
+                <button type="button" data-part="extraLegs" class="secondary">＋ 다리 두 개</button>
+                <button type="button" data-part="extension" class="secondary">＋ 자유 점토</button>
+              </div>
+            </fieldset>
+            <fieldset class="part-settings" id="ear-shape-setting">
+              <legend>붙일 점토 모양과 크기</legend>
+              <label for="head-shape">머리</label>
+              <select id="head-shape"><option value="flower">다섯 꽃잎</option><option value="daisy">여덟 꽃잎</option><option value="star">별</option><option value="cloud">구름</option><option value="sun">해</option><option value="moon">달</option><option value="heart">하트</option></select>
+              <select id="head-size" aria-label="크기"><option value="1">보통</option><option value="1.25">크게</option><option value="1.55">왕창 크게</option></select>
+              <label for="ear-shape">귀</label>
+              <select id="ear-shape"><option value="fan">부채 귀</option><option value="long">긴 토끼 귀</option><option value="pointy">뾰족 고양이 귀</option><option value="round">동그란 곰 귀</option><option value="droopy">축 늘어진 강아지 귀</option><option value="wing">날개 귀</option><option value="bud">꽃봉오리 귀</option><option value="antenna">동글 더듬이</option><option value="horn">뿔</option></select>
+              <select id="ear-size" aria-label="크기"><option value="1">보통</option><option value="1.6">크게</option><option value="2.6">왕창 크게</option></select>
+              <label for="hand-shape">손</label>
+              <select id="hand-shape"><option value="round">동그란 손</option><option value="paddle">넓적한 손</option><option value="taper">뾰족한 손</option></select>
+              <select id="hand-size" aria-label="크기"><option value="1">보통</option><option value="1.6">크게</option><option value="2.6">왕창 크게</option></select>
+              <label for="foot-shape">발</label>
+              <select id="foot-shape"><option value="round">동그란 발</option><option value="flat">넓적한 발</option><option value="duck">오리발</option></select>
+              <select id="foot-size" aria-label="크기"><option value="1">보통</option><option value="1.6">크게</option><option value="2.6">왕창 크게</option></select>
+              <label for="tail-size">꼬리</label>
+              <span class="part-settings-note">길게 휘는 꼬리</span>
+              <select id="tail-size" aria-label="크기"><option value="1">보통</option><option value="1.6">크게</option><option value="2.6">왕창 크게</option></select>
+              <label for="nose-size">코</label>
+              <span class="part-settings-note">길게 휘는 코</span>
+              <select id="nose-size" aria-label="크기"><option value="1">보통</option><option value="1.6">크게</option><option value="2.6">왕창 크게</option></select>
+              <p class="part-settings-hint">붙인 뒤에 바꿔도 바로 바뀌어요.</p>
+            </fieldset>
+            <div id="extension-place-setting" class="ability-options" hidden>
+              <label for="extension-place">자유 점토를 붙일 자리</label>
+              <select id="extension-place"><option value="top">위</option><option value="front">앞</option><option value="side">옆</option><option value="back">뒤</option></select>
+            </div>
+            <div class="control-actions">
+              <button type="button" id="rig-preview" class="secondary" disabled>뼈대로 움직여 보기</button>
+              <button type="button" data-step="move" class="primary">동작 녹화로</button>
+            </div>
+          </div>
+          <div id="example-info" hidden><h2>완성 예시</h2><p>화면을 드래그해 돌려 보세요.</p></div>
+        </section>
+
+        <section id="panel-move" class="panel" hidden>
+          <section id="body-rig" class="auto-rigger" aria-labelledby="rig-title">
+            <div class="rig-heading"><span>AUTO-RIGGER</span><h3 id="rig-title">마커 배치</h3></div>
+            <p id="rig-help">3D 화면을 열어야 관절 마커를 맞출 수 있어요.</p>
+            <div id="rig-controls" hidden>
+              <p>색이 있는 점을 캐릭터의 같은 부위로 드래그해요. 이름을 고른 뒤 화면을 탭해도 돼요.</p>
+              <div id="rig-marker-list" class="rig-marker-list" aria-label="관절 마커"></div>
+              <div class="rig-options">
+                <label><input type="checkbox" id="rig-symmetry" checked> 좌우 대칭</label>
+                <button type="button" id="rig-reset">초기화</button>
+              </div>
+              <p id="rig-status" role="status"></p>
+              <div class="rig-footer">
+                <button type="button" data-step="make" class="secondary">이전</button>
+                <button type="button" id="rig-apply" class="primary">다음 · 리깅 적용</button>
+              </div>
+            </div>
+            <button type="button" data-step="make" id="rig-back" class="secondary">형태 빚기로</button>
+          </section>
+          <section id="rig-motion" hidden>
+            <h2>내 캐릭터와 함께 움직이기</h2>
+            <p>앞 카메라를 켜면 캐릭터가 내 몸짓을 실시간으로 따라 해요. 머리부터 발끝까지 화면 안에 보이게 서요.</p>
+            <div class="control-actions">
+              <button type="button" id="open-camera" class="secondary">앞 카메라 켜기</button>
+              <button type="button" id="record" class="primary" disabled>3초 녹화</button>
+              <button type="button" id="replay" class="secondary" disabled>다시 보기</button>
+              <button type="button" id="download" class="text-button">3D 작품 저장 (.glb)</button>
+              <button type="button" id="rig-edit" class="text-button">마커 다시 맞추기</button>
+            </div>
+            <p id="motion-status" class="status" aria-live="polite">앞 카메라를 켜서 내 동작을 따라 하는지 확인해요.</p>
+            <button type="button" data-step="ability" class="primary bottom-action">기능 붙이기로</button>
+          </section>
+        </section>
+
+        <section id="panel-ability" class="panel" hidden>
+          <h2>어떻게 움직일까?</h2>
+          <p>나만의 특별한 점이 언제, 어떻게 드러날까요? 화면을 누르면 귀를 파닥이거나 손을 흔드는 것처럼, 나다운 반응을 붙여 봐요.</p>
+          <div class="abilities">
+            <fieldset class="ability-card rule-card">
+              <legend>몸의 움직임 정하기</legend>
+              <p>빚어 놓은 부위를 골라 세 블록을 연결해요.</p>
+              <div id="rule-blocks" class="rule-blocks">
+                <label class="rule-block">
+                  <span>언제</span>
+                  <select id="rule-trigger">
+                    <option value="none">고르기</option>
+                    <option value="tap">캐릭터를 터치하면</option>
+                    <option value="place">표식에서 나타나면</option>
+                  </select>
+                </label>
+                <label class="rule-block">
+                  <span>어느 부위가</span>
+                  <select id="rule-part"></select>
+                </label>
+                <label class="rule-block">
+                  <span>어떻게</span>
+                  <select id="rule-action"></select>
+                </label>
+              </div>
+              <div id="rule-options" class="ability-options" hidden>
+                <div id="rule-size-options">
+                  <div class="ability-setting"><label for="rule-size">움직임 크기</label><output id="rule-size-value" for="rule-size">3 / 5</output></div>
+                  <input id="rule-size" type="range" min="1" max="5" value="3">
+                </div>
+                <label for="rule-count">반복 횟수</label>
+                <select id="rule-count"><option value="1">1번</option><option value="2">2번</option><option value="3">3번</option></select>
+                <button type="button" id="rule-preview" class="secondary">내 반응 시험하기</button>
+              </div>
+              <details id="extension-settings" class="ability-options" hidden>
+                <summary id="clay-recording-title">움직임 직접 녹화하기</summary>
+                <div class="ability-options">
+                  <label for="clay-bend">점토 구부리기</label>
+                  <input id="clay-bend" type="range" min="-100" max="100" value="0">
+                  <button type="button" id="record-clay" class="secondary">구부리는 동작 3초 녹화</button>
+                  <button type="button" id="replay-clay" class="secondary" disabled>녹화한 동작 다시 보기</button>
+                  <button type="button" id="download-clay" class="secondary" disabled>3D 작품 저장 (.glb)</button>
+                  <p id="clay-recording-status" role="status">녹화를 누르고 슬라이더를 움직여요.</p>
+                </div>
+              </details>
+            </fieldset>
+            <fieldset class="ability-card">
+              <label class="ability-choice"><input id="use-sound" type="checkbox" aria-controls="sound-options"> 소리 내기</label>
+              <div id="sound-options" class="ability-options" hidden>
+                <div class="ability-setting"><label for="sound-pitch">소리 높낮이</label><output id="sound-pitch-value" for="sound-pitch">3 / 5</output></div>
+                <input id="sound-pitch" type="range" min="1" max="5" value="3">
+                <button type="button" id="sound-preview" class="secondary">소리 내기</button>
+              </div>
+            </fieldset>
+            <fieldset class="ability-card">
+              <legend>녹화한 전신 동작</legend>
+              <p id="movement-help">동작 녹화에서 내 몸짓을 녹화해요.</p>
+              <div id="movement-options" class="ability-options" hidden>
+                <div class="ability-setting"><label for="motion-speed">동작 속도</label><output id="motion-speed-value" for="motion-speed">1배</output></div>
+                <input id="motion-speed" type="range" min="0.5" max="1.5" step="0.25" value="1">
+                <button type="button" id="movement-preview" class="secondary">동작 보기</button>
+              </div>
+            </fieldset>
+          </div>
+          <p id="ability-status" class="ability-status" role="status" hidden></p>
+          <button type="button" data-step="place" class="primary bottom-action">AR로 띄우기로</button>
+        </section>
+
+        <section id="panel-place" class="panel" hidden>
+          <h2>‘또 다른 나’를 띄울 곳</h2>
+          <p>받은 QR 번호로 작품을 등록하고, QR에서 움직임을 확인해요. 작품을 확정하면 같은 QR로 관객도 볼 수 있어요.</p>
+          <div class="marker-controls">
+            <label for="work-date">수업 날짜</label>
+            <input type="date" id="work-date" required>
+            <label for="marker-number">내 QR 번호</label>
+            <input type="text" id="marker-number" inputmode="numeric" maxlength="2" placeholder="예: 07" aria-describedby="marker-number-help" autocomplete="off">
+            <p id="marker-number-help" aria-live="polite">01번부터 10번까지 입력할 수 있어요.</p>
+          </div>
+          <label for="place-note">고른 자리와 그 이유</label>
+          <textarea id="place-note" rows="3" maxlength="180" placeholder="이 자리를 고른 이유를 적어요."></textarea>
+          <button type="button" id="save-marker-work" class="primary bottom-action" disabled>작품 등록하기</button>
+          <p id="place-status" class="status" aria-live="polite"></p>
+          <section id="registered-marker" class="registered-marker" aria-label="등록한 작품 QR" hidden>
+            <strong id="registered-marker-label"></strong>
+            <div id="registered-marker-image"></div>
+            <p>수업용 iPad에서 테스트하려면 같은 번호의 인쇄한 QR이나 다른 기기에 띄운 QR을 비춰요.</p>
+            <button type="button" id="start-ar" class="primary bottom-action" disabled>QR 테스트하기</button>
+            <a id="download-marker-work" class="text-button">작품 파일 내려받기 (.glb)</a>
+          </section>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer><span>또 다른 나 · 나다움을 찾아 AR로 띄우는 워크숍</span></footer>
+
+  <section id="public-viewer" class="public-viewer" hidden>
+    <p class="kicker">또 다른 나 워크숍</p>
+    <h1 id="public-viewer-title">가든 작품 보기</h1>
+    <p id="public-viewer-status" role="status"></p>
+    <button type="button" id="public-start" class="primary" hidden>카메라 켜고 작품 보기</button>
+  </section>
+
+  <dialog id="marker-print" aria-labelledby="marker-print-title">
+    <div class="marker-print-header">
+      <div>
+        <h2 id="marker-print-title">또 다른 나 QR 01–10</h2>
+        <p>미리 인쇄해 한 장씩 나눠 주세요. 학생은 ‘AR로 띄우기’에서 받은 번호를 입력해요.</p>
+        <label for="print-date">QR을 만들 수업 날짜</label>
+        <input type="date" id="print-date" required>
+      </div>
+      <div class="marker-print-actions">
+        <button type="button" id="print-markers" class="primary" disabled>QR 10장 인쇄</button>
+        <button type="button" id="close-marker-print" class="secondary">닫기</button>
+      </div>
+      <p id="marker-print-status" role="status" hidden></p>
+    </div>
+    <p id="marker-print-date"></p>
+    <div id="marker-print-grid" class="marker-print-grid"></div>
+  </dialog>
+
+  <dialog id="garden-date" aria-labelledby="garden-date-title">
+    <form id="garden-date-form">
+      <h2 id="garden-date-title">어느 날의 작품을 볼까요?</h2>
+      <label for="view-date">수업 날짜</label>
+      <input type="date" id="view-date" required>
+      <p>날짜를 고르고 가든의 QR을 비춰요.</p>
+      <div class="marker-print-actions">
+        <button type="submit" class="primary">QR 비추기</button>
+        <button type="button" id="close-garden-date" class="secondary">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <section id="ar-overlay" class="ar-overlay" aria-label="AR 배치" hidden>
+    <video id="ar-video" autoplay muted playsinline aria-label="가든 표식 카메라"></video>
+    <canvas id="ar-canvas" aria-label="표식에 나타난 캐릭터"></canvas>
+    <div class="ar-top"><button type="button" id="close-ar">편집으로 돌아가기</button><button type="button" id="ar-photo">AR 사진 찍기</button><p id="ar-status" aria-live="polite"></p></div>
+    <ul id="ar-test-checks" class="ar-test-checks" aria-label="QR 테스트 진행 상황" aria-live="polite" hidden>
+      <li id="ar-test-motion"></li>
+      <li id="ar-test-rule"></li>
+      <li id="ar-publication-status" hidden></li>
+    </ul>
+    <button type="button" id="finish-ar-test" class="ar-test-done" hidden>작품 확정</button>
+    <div class="ar-abilities" id="ar-abilities" hidden>
+      <button type="button" id="sound-ar">소리 내기</button>
+    </div>
+    <label for="ar-work-file" id="ar-file-label" class="ar-file-label" hidden>작품 파일 열기</label>
+    <input type="file" id="ar-work-file" accept=".glb,model/gltf-binary" class="ar-work-input" aria-label="작품 파일 열기" hidden>
+  </section>
+<style id="moka-workbench">
+body:has(.workspace.sculpt-mode){background:#e1eee8;color:#203831;--green:#245d4c;--cream:#f6f9f7;--ink:#203831}
+body:has(.sculpt-mode) :is(.intro,footer),.sculpt-mode.workspace:before,.sculpt-mode.workspace:after{display:none}
+body:has(.sculpt-mode) :is(main,.masthead){padding-inline:clamp(10px,1.6vw,26px);border:none}
+body:has(.sculpt-mode) main{padding-block:0 12px}
+body:has(.sculpt-mode) .steps [aria-current=step]{background:#fff;border-radius:32px;border-color:transparent}
+body:has(.sculpt-mode) .steps [aria-current=step] span{background:#265e50;color:white;border:none}
+body:has(.sculpt-mode) .steps button:not([aria-current=step]) span{border-color:#99b6ab}
+.workspace.sculpt-mode{padding:0;background:none;gap:12px;grid-template-columns:88px minmax(0,1fr) clamp(272px,24vw,318px)}
+.sculpt-mode :is(.tool-rail,.studio,.control-panel){background:white;border-radius:24px;border:0;box-shadow:0 6px 24px #315c4810}
+.sculpt-mode .studio{background:radial-gradient(ellipse closest-side,#e2f2e9 15%,#edf6ee 74%,#fafbf9 100%)}
+.sculpt-mode .tool-rail{padding:8px;gap:2px;grid-template-rows:repeat(9,1fr)}
+.sculpt-mode .tool-rail button{min-height:46px;border-radius:16px;color:#43564e;font-size:12px;align-content:center;gap:3px}
+.sculpt-mode .tool-rail span{display:flex}
+.sculpt-mode .tool-rail button:hover{background:#eff6f1}
+.sculpt-mode .tool-rail button[aria-pressed=true]{background:#265e50;color:white;border-color:transparent}
+.sculpt-mode .control-panel{padding:16px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c8dcd4 transparent}
+.sculpt-mode .stage-toolbar{top:16px;right:16px;left:16px;flex-wrap:wrap}
+.sculpt-mode .stage-toolbar :is(button,select){background:white;border:1px solid #e1ebe5;box-shadow:0 3px 9px #34583f08;font-size:13px;font-weight:500;border-radius:13px}
+.sculpt-mode .stage-toolbar [aria-pressed=true]{background:#265e50;color:white}
+.sculpt-mode #undo{margin-right:auto}
+.sculpt-mode .studio-meta{font-size:13px;font-weight:500;justify-content:center;flex-wrap:wrap}
+.sculpt-mode #stage-label{background:#e1efe8;color:#245647}
+.moka-tabs{display:flex;background:#f0f4f1;padding:4px;gap:2px;border-radius:14px;margin-bottom:20px}
+.moka-tabs button{border:0;background:none;flex:1;padding:10px 0;font-size:13px;white-space:nowrap;color:#52675e;border-radius:11px;font-weight:500}
+.moka-tabs [aria-pressed=true]{background:white;box-shadow:0 2px 6px #123b2814;color:#164b38;font-weight:600}
+#sculpt-options [data-off]{display:none!important}
+#sculpt-options fieldset{margin-bottom:18px}
+#sculpt-options legend{font-size:16px;letter-spacing:-.03em;margin-bottom:12px;font-weight:600}
+#sculpt-options select,#sculpt-options button.secondary{background:#f5f8f6;border:1px solid #e4ece7;border-radius:11px;font-size:13px;min-width:0}
+#sculpt-options input{accent-color:#28634f}
+#sculpt-options .control-actions{border-top:1px solid #e7ede8;padding-top:14px}
+#sculpt-options .primary{background:#235948;color:white;border:none;border-radius:13px;min-height:46px}
+#sculpt-options .colors{gap:8px;padding:4px}
+#colors button{width:100%;height:auto;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #193b260a}
+#colors button[aria-pressed=true]{outline:2px solid #245747;outline-offset:2px}
+#body-form-settings{grid-template-columns:auto 1fr}
+#body-form-settings details{background:#f4f8f5;border-radius:12px;padding:10px 12px;font-size:13px}
+#body-form-settings input{min-width:0}
+.moka-link{display:block;text-align:center;color:#265e50;font-size:13px;margin:16px auto 6px;text-underline-offset:4px}
+@media(min-width:651px){
+.workspace.sculpt-mode{height:clamp(555px,calc(100dvh - 80px),1050px);grid-template-rows:minmax(0,1fr)}
+.sculpt-mode .tool-rail{align-self:stretch}
+.sculpt-mode .viewport{inset:52px 0 43px;min-height:0}
+}
+@media(min-width:651px) and (max-width:970px){
+.workspace.sculpt-mode{grid-template-columns:77px minmax(0,1fr) 250px;gap:7px}
+.sculpt-mode .control-panel{padding:10px}
+.sculpt-mode .stage-toolbar{gap:3px;left:6px;right:6px}
+.sculpt-mode .stage-toolbar :is(button,select){font-size:11px;padding:4px}
+.sculpt-mode .viewport{inset:80px 0 72px}
+.sculpt-mode .studio-meta{gap:4px;font-size:11px;text-align:center}
+body:has(.sculpt-mode) .masthead{flex-wrap:wrap;gap:5px;padding-block:6px}
+body:has(.sculpt-mode) .steps{order:3;width:100%;justify-content:space-around}
+.workspace.sculpt-mode{height:max(545px,calc(100dvh - 112px))}
+}
+@media(max-width:650px){
+.sculpt-mode .tool-rail{display:flex;overflow:auto;padding:5px;border-radius:14px}
+.sculpt-mode .tool-rail button{flex:none;width:65px;font-size:11px}
+.sculpt-mode .stage-toolbar{gap:3px;left:7px;right:7px;top:6px}
+.sculpt-mode .stage-toolbar :is(button,select){padding:4px;font-size:11px}
+.sculpt-mode .studio-meta{font-size:11px;bottom:5px;gap:2px}
+.sculpt-mode .viewport{inset:48px 0 54px;min-height:0}
+.sculpt-mode .studio{min-height:clamp(335px,48dvh,490px)}
+body:has(.sculpt-mode) .steps button{font-size:11px;padding:6px 3px;gap:3px}
+body:has(.sculpt-mode) .masthead{gap:6px;padding-block:8px}
+}
+
+@media(min-width:651px) and (max-width:970px){.sculpt-mode .tool-rail{padding:4px}.sculpt-mode .tool-rail button{font-size:11px;padding-inline:0}.sculpt-mode .control-panel{scrollbar-width:none}}
+@media(min-width:971px){.sculpt-mode .viewport{inset:46px 0 35px}}
+</style>
+<script>
+(()=>{
+const panel=document.querySelector('#sculpt-options'), rail=document.querySelector('#brush-rail')
+const tabs=document.createElement('div')
+tabs.className='moka-tabs'
+tabs.setAttribute('role','group')
+tabs.setAttribute('aria-label','편집 설정')
+panel.prepend(tabs)
+const groups=[['몸 빚기','body-form-settings'],['색과 질감','colors'],['점토 붙이기','ear-shape-setting']]
+const fields=[...panel.querySelectorAll(':scope > fieldset, #extension-place-setting')]
+function show(i){
+ fields.forEach(el=>{
+ const group=el.id==='body-form-settings'?0:el.querySelector('#colors')?1:el.matches('#extension-place-setting,#ear-shape-setting')||el.querySelector('.part-grid')?2:-1
+ el.toggleAttribute('data-off',group===-1?i===2:group!==i)
+ })
+ Array.from(tabs.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ panel.closest('.control-panel').scrollTop=0
+}
+groups.forEach(([label,id],i)=>{
+ const b=document.createElement('button')
+ b.type='button';b.textContent=label;b.setAttribute('aria-controls',id)
+ b.onclick=()=>show(i);tabs.append(b)
+})
+rail.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tool]')
+ if(b)show(['paint','fill','blend','tint','decor','face'].includes(b.dataset.tool)?1:0)
+})
+const gallery=document.createElement('a')
+gallery.href='?examples=1';gallery.target='_blank';gallery.rel='noopener';gallery.className='moka-link';gallery.textContent='캐릭터 16종 둘러보기 ↗';panel.append(gallery)
+show(0)
+})()
+</script>
+<script>
+(()=>{
+ const panel=document.querySelector('#workspace')
+ const exportBtn=document.createElement('button')
+ exportBtn.type='button';exportBtn.textContent='화면 저장';exportBtn.id='save-studio-view'
+ exportBtn.title='도구와 캐릭터가 함께 보이는 수업 화면 저장'
+ document.querySelector('.garden-tools').prepend(exportBtn)
+ const pose=document.querySelector('#pose')
+ function updatePose(){pose.style.background=pose.value==='artwork'?'#d6ece1':''}
+ pose.addEventListener('change',updatePose)
+ window.addEventListener('load',updatePose)
+ document.querySelector('#brush-rail').addEventListener('click',()=>requestAnimationFrame(updatePose))
+ exportBtn.onclick=async()=>{
+ const old=exportBtn.textContent
+ exportBtn.disabled=true;exportBtn.textContent='저장 중'
+ try{
+ await document.fonts.ready
+ const canvas=panel.querySelector('#viewport canvas')
+ const picture=await new Promise(resolve=>requestAnimationFrame(()=>resolve(canvas.toDataURL())))
+ const rect=panel.getBoundingClientRect(),W=Math.ceil(rect.width)+24,H=Math.ceil(rect.height)+24
+ const clone=panel.cloneNode(true),src=[panel,...panel.querySelectorAll('*')],dest=[clone,...clone.querySelectorAll('*')]
+ for(let i=0;i<src.length;i++){
+ const a=src[i],b=dest[i],style=getComputedStyle(a)
+ if(style.display==='none'||a.hidden){b.style.display='none';continue}
+ b.style.cssText=Array.from(style,k=>k+':'+style.getPropertyValue(k)).join(';')
+ if(a.matches('button,legend,.brush-symmetry,.part-settings label,#stage-label,.moka-tabs button,.custom-paint,summary')){b.style.whiteSpace='nowrap';b.style.width='auto';b.style.minWidth='0';b.style.fontSize=(parseFloat(style.fontSize)*.95)+'px'}
+ if(a.matches('[data-tool],.colors button,.control-actions button'))b.style.width=style.width
+ if(a.matches('legend,.part-settings label,.brush-symmetry'))b.style.width='max-content'
+ if(a.matches('input[type="checkbox"],input[type="radio"]'))b.style.appearance='auto'
+ if(a.matches('.stage-toolbar button'))b.style.paddingInline='3px'
+ if(a.matches('.studio-meta'))b.style.flexWrap='nowrap'
+ b.style.transition='none';b.style.animation='none'
+ if(a===canvas){const im=document.createElement('img');im.src=picture;im.style.cssText=b.style.cssText;b.replaceWith(im)}
+ if(a.matches('select'))Array.from(b.options).forEach((o,k)=>o.toggleAttribute('selected',k===a.selectedIndex))
+ if(a.matches('input')){b.setAttribute('value',a.value);b.toggleAttribute('checked',a.checked)}
+ if(a.scrollTop&&a.matches('.control-panel'))b.firstElementChild.style.marginTop=-a.scrollTop+'px'
+ }
+ clone.style.margin='12px';clone.style.width=rect.width+'px';clone.style.height=rect.height+'px'
+ const xml='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><rect width="100%" height="100%" fill="#e1eee8"/><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(clone)+'</foreignObject></svg>'
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode()
+ const out=document.createElement('canvas');out.width=W*1.5;out.height=H*1.5;out.getContext('2d').drawImage(img,0,0,out.width,out.height)
+ const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.89))
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOKA-workshop-'+Date.now()+'.jpg'
+ const dialog=document.createElement('dialog');dialog.style.cssText='border:none;border-radius:20px;padding:16px;max-width:94vw;background:white;text-align:center'
+ const preview=new Image();preview.src=a.href;preview.style.cssText='display:block;max-width:85vw;max-height:70vh;margin-bottom:16px'
+ a.textContent='수업 화면 저장';a.className='primary';a.style.cssText='display:inline-block;background:#245d4c;color:white;padding:10px 20px;border-radius:10px;text-decoration:none'
+ const close=document.createElement('button');close.textContent='닫기';close.className='secondary';close.style.marginLeft='12px';close.onclick=()=>dialog.close()
+ dialog.append(preview,a,close);document.body.append(dialog);dialog.onclose=()=>{URL.revokeObjectURL(a.href);dialog.remove()};dialog.showModal()
+ }catch(e){console.error(e);exportBtn.title=e.message;exportBtn.textContent='저장 실패';setTimeout(()=>exportBtn.textContent=old,8000)}
+ finally{exportBtn.disabled=false;if(exportBtn.textContent==='저장 중')exportBtn.textContent=old}
+ }
+})()
+</script>
+<style>
+#save-studio-view{background:white;border:1px solid #cadaD1;padding:8px 10px;border-radius:12px;color:#265e50;font-size:12px;white-space:nowrap}
+.sculpt-mode #pose{font-weight:600}
+.sculpt-mode .tool-rail button{white-space:nowrap}
+@media(min-width:651px) and (max-width:970px){.sculpt-mode .tool-rail button{font-size:10.6px}}
+body:not(:has(.workspace.sculpt-mode)) #save-studio-view{display:none}
+@media(min-width:651px) and (max-width:970px){.sculpt-mode .tool-rail button{font-size:11px}.sculpt-mode .tool-rail button:last-child{font-size:10px}.sculpt-mode .viewport{inset:55px 0 53px}}
+@media(max-width:1100px){body:has(.sculpt-mode) .masthead{flex-wrap:wrap;gap:5px}}
+</style>
+</body>
+</html>
