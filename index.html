@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&display=swap">
   <title>또 다른 나 · 나다움을 찾아 AR로 띄우는 워크숍</title>
-  <script type="module" crossorigin src="./assets/index-DYc7z-LN.js"></script>
+  <script type="module" crossorigin src="./assets/index-face-20261230.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-ClVKoCsT.css">
 </head>
 <body>
@@ -47,6 +47,7 @@
         <button type="button" data-tool="blend" aria-pressed="false"><span aria-hidden="true">◌</span>번지기</button>
         <button type="button" data-tool="tint" aria-pressed="false"><span aria-hidden="true">◍</span>물들이기</button>
         <button type="button" data-tool="decor" aria-pressed="false"><span aria-hidden="true">✿</span>장식 찍기</button>
+        <button type="button" data-tool="face" aria-pressed="false"><span aria-hidden="true">☺</span>얼굴 만들기</button>
       </aside>
       <section class="studio" aria-label="캐릭터 미리 보기">
         <div id="viewport" class="viewport" aria-label="편집할 3D 캐릭터"></div>
@@ -86,6 +87,14 @@
               <select id="decor-shape"><option value="star">별</option><option value="flower">꽃</option><option value="heart">하트</option><option value="dot">동그라미</option><option value="bow">리본</option><option value="eye">눈</option><option value="knob">방울 돌기</option><option value="coral">산호</option><option value="cone">고깔</option><option value="spike">가시</option><option value="bubble">뽀글뽀글</option><option value="fur">털</option></select>
               <select id="decor-size" aria-label="크기"><option value="0.7">작게</option><option value="1" selected>보통</option><option value="1.6">크게</option></select>
               <p class="part-settings-hint">고른 색으로 누른 곳에 붙어요.</p>
+            </fieldset>
+            <fieldset class="part-settings" id="face-options" hidden>
+              <legend>얼굴 만들기</legend>
+              <label for="face-shape">모양</label>
+              <select id="face-shape"><optgroup label="눈"><option value="face-round">동그란 눈</option><option value="face-oval">긴 타원 눈</option><option value="face-happy">웃는 눈</option><option value="face-sleepy">졸린 눈</option><option value="face-star">별 눈</option><option value="face-heart">하트 눈</option></optgroup><optgroup label="입"><option value="face-smile">웃는 입</option><option value="face-o">놀란 입</option><option value="face-frown">슬픈 입</option><option value="face-flat">일자 입</option></optgroup><optgroup label="꾸미기"><option value="face-brow">눈썹</option><option value="face-cheek">볼터치</option></optgroup></select>
+              <select id="face-size" aria-label="얼굴 장식 크기"><option value="0.7">작게</option><option value="1" selected>보통</option><option value="1.6">크게</option></select>
+              <label for="face-color">색</label><input type="color" id="face-color" value="#282e31">
+              <p class="part-settings-hint">얼굴의 원하는 곳을 한 번 눌러 붙여요. 눈은 좌우 대칭을 켜면 두 개, 입은 하나씩 붙어요.</p>
             </fieldset>
             <fieldset>
               <legend>색</legend>
