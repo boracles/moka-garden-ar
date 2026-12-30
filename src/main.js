@@ -666,7 +666,7 @@ for (const button of document.querySelectorAll('[data-tool]')) {
 ui('brush-shape').addEventListener('change',updateBrushHint);
 
 // Sculptural body shapes preserve the original mesh topology. Choose a base before adding parts.
-const bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();
+let bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();
 const smoothForm=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
 
 
@@ -1799,13 +1799,12 @@ function mokaSculptVolume(av,spec,index){
  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setAttribute('skinIndex',new THREE.BufferAttribute(indices,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(weights,4));mesh.geometry.dispose();mesh.geometry=geo;mesh.bind(mesh.skeleton);mesh.boundingBox=null;mesh.boundingSphere=null;geo.computeBoundingBox();geo.computeBoundingSphere();av.model.updateMatrixWorld(true);mesh.skeleton.update();av.mokaFaceCenter=headCenter;av.mokaFaceRadius=[hx,hy,hz];return av;
 }
 
-function mokaMakeExample(spec){
- const av=createAvatar();
+function mokaMakeExample(spec,av=createAvatar(),posed=true){
  mokaSculptVolume(av,spec,mokaExampleSpecs.indexOf(spec));
  mokaExamplePaint(av.bodyMesh,spec);
  for(const [kind,choice] of spec[9]){av.addPart(kind,{shape:choice});for(const o of av.parts.get(kind)??[])mokaExamplePaint(o,spec,true);}
  mokaExampleFace(av,spec);
- mokaExampleFinish(av,spec[3]);applyPose(av,spec[7]);mokaFurSync(av,spec[3],true);return av;
+ mokaExampleFinish(av,spec[3]);if(posed)applyPose(av,spec[7]);mokaFurSync(av,spec[3],true);return av;
 }
 async function mokaCaptureExample(av,spec){
  const art=new THREE.Scene();art.environment=scene.environment;
@@ -1838,7 +1837,7 @@ function mokaInstallExampleGallery(){
     const av=mokaMakeExample(spec);const blob=await mokaCaptureExample(av,spec);if(!blob)throw Error('PNG 저장 실패');
     const id=String(i+1).padStart(2,'0');const link=document.createElement('a');link.id='moka-example-download-'+id;link.download='MOKA-'+id+'.png';link.href=URL.createObjectURL(blob);link.setAttribute('aria-label',id+' '+spec[0]+' PNG');
     link.style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:#23382f;background:#fff;border-radius:16px;padding:14px;font-weight:700;text-align:center';
-    const img=document.createElement('img');img.src=link.href;img.alt=spec[0];img.style.cssText='width:100%;height:215px;object-fit:contain';link.append(img,document.createTextNode(spec[0]+' · PNG'));grid.append(link);ok++;const bitmap=await createImageBitmap(blob);const aScale=Math.min(376/bitmap.width,376/bitmap.height),aw=bitmap.width*aScale,ah=bitmap.height*aScale;atlasCtx.drawImage(bitmap,(i%4)*400+(400-aw)/2,Math.floor(i/4)*400+(400-ah)/2,aw,ah);bitmap.close();
+    const img=document.createElement('img');img.src=link.href;img.alt=spec[0];img.style.cssText='width:100%;height:215px;object-fit:contain';link.append(img,document.createTextNode(spec[0]+' · PNG'));const tile=document.createElement('div');tile.style.cssText='display:grid;gap:5px;align-content:start';tile.append(link);const edit=document.createElement('a');edit.href=location.pathname+'?design='+id;edit.textContent='이 몸으로 시작하기';edit.style.cssText='text-align:center;font-size:13px;color:#23644c;padding:7px;background:#e7f0e9;border-radius:8px';tile.append(edit);grid.append(tile);ok++;const bitmap=await createImageBitmap(blob);const aScale=Math.min(376/bitmap.width,376/bitmap.height),aw=bitmap.width*aScale,ah=bitmap.height*aScale;atlasCtx.drawImage(bitmap,(i%4)*400+(400-aw)/2,Math.floor(i/4)*400+(400-ah)/2,aw,ah);bitmap.close();
     mokaFurSync(av,'clay',true);av.model.traverse(o=>{if(o.isMesh)o.geometry?.dispose();});
    }catch(err){const e=document.createElement('p');e.textContent=spec[0]+' · '+err.message;grid.append(e);console.error(err)}
    mokaExampleFinish(displayAvatar(),ui('finish').value);
@@ -1849,3 +1848,4 @@ function mokaInstallExampleGallery(){
 }
 
 if(params.get('examples')==='1')mokaInstallExampleGallery();
+if(params.has('design')){const index=Number(params.get('design'))-1;if(mokaExampleSpecs[index]){const spec=mokaExampleSpecs[index];mokaMakeExample(spec,avatar,false);bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();ui('finish').value=spec[3];frameModel(avatar.model,true);refreshEditor();}}
