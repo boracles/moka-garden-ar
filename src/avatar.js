@@ -31,7 +31,7 @@ export const palette = [
 ];
 
 export const finishes={
-  clay:{label:'도자기',roughness:.48,clearcoat:0,clearcoatRoughness:0,iridescence:0,sheen:0},
+  clay:{label:'도자기',roughness:.72,clearcoat:0,clearcoatRoughness:0,iridescence:0,sheen:0},
   glossy:{label:'반들반들',roughness:.2,clearcoat:1,clearcoatRoughness:.06,iridescence:0,sheen:0},
   pearl:{label:'무지개 펄',roughness:.28,clearcoat:.85,clearcoatRoughness:.1,iridescence:1,sheen:0},
   velvet:{label:'보송보송',roughness:.9,clearcoat:0,clearcoatRoughness:0,iridescence:0,sheen:1},
@@ -39,19 +39,36 @@ export const finishes={
 };
 
 // Soft pastel look: flatter light, edges that fade into the background, and a fine grain.
-function installDreamy(material,amount) {
+function installDreamy(material,amount,fine={value:0}) {
   material.onBeforeCompile=shader=>{
     shader.uniforms.uDreamy=amount;
-    shader.fragmentShader='uniform float uDreamy;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+    shader.uniforms.uClayFine=fine;
+    shader.vertexShader='varying vec3 vClayLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vClayLocal=position;');
+    shader.fragmentShader=`uniform float uDreamy; uniform float uClayFine; varying vec3 vClayLocal;
+      float clayHash(vec3 p){p=fract(p*.3183099+vec3(.12,.39,.78));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      float clayNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+       return mix(mix(mix(clayHash(i),clayHash(i+vec3(1,0,0)),f.x),mix(clayHash(i+vec3(0,1,0)),clayHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(clayHash(i+vec3(0,0,1)),clayHash(i+vec3(1,0,1)),f.x),mix(clayHash(i+vec3(0,1,1)),clayHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    `+shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      float clayH=clayNoise(vClayLocal*145.);
+      vec3 clayQx=dFdx(vViewPosition),clayQy=dFdy(vViewPosition);
+      vec3 clayR1=cross(clayQy,normal),clayR2=cross(normal,clayQx);
+      float clayDet=dot(clayQx,clayR1);
+      vec3 clayGrad=sign(clayDet)*(dFdx(clayH)*clayR1+dFdy(clayH)*clayR2);
+      normal=normalize(max(abs(clayDet),1e-8)*normal-.0017*uClayFine*clayGrad);
+      `).replace('#include <opaque_fragment>',`#include <opaque_fragment>
       float dreamyFacing=saturate(abs(dot(normalize(normal),geometryViewDir)));
       float dreamySoft=smoothstep(.03,.78,dreamyFacing);
       gl_FragColor.rgb=mix(gl_FragColor.rgb,diffuseColor.rgb*1.12,.55*uDreamy);
       gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),(1.-dreamySoft)*.38*uDreamy);
       gl_FragColor.a*=mix(1.,dreamySoft,uDreamy);
       float dreamyGrain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
-      gl_FragColor.rgb+=(dreamyGrain-.5)*.08*uDreamy;`);
+      gl_FragColor.rgb+=(dreamyGrain-.5)*.08*uDreamy;
+      float clothNoise=clayNoise(vClayLocal*250.);
+      gl_FragColor.rgb*=1.+(clothNoise-.5)*.14*uClayFine;
+      gl_FragColor.rgb+=vec3(.045)*pow(1.-dreamyFacing,2.4)*uClayFine;
+      `);
   };
-  material.customProgramCacheKey=()=>'dreamy';
+  material.customProgramCacheKey=()=>'clay-microtexture-v2';
 }
 
 export function makeDreamy(material) {
@@ -60,15 +77,16 @@ export function makeDreamy(material) {
   material.needsUpdate=true;
 }
 
-const ceramic = new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.48,
+const ceramic = new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.72,
   iridescenceIOR:1.55,iridescenceThicknessRange:[180,720],sheenColor:new THREE.Color('#ffffff'),sheenRoughness:.45});
-const dreamyAmount={value:0};
-installDreamy(ceramic,dreamyAmount);
+const dreamyAmount={value:0},clayFineAmount={value:.26};
+installDreamy(ceramic,dreamyAmount,clayFineAmount);
 
 export function setFinish(name) {
   const {label,dreamy=0,...values}=finishes[name]??finishes.clay;
   Object.assign(ceramic,values);
   dreamyAmount.value=dreamy;
+  clayFineAmount.value=name==='velvet'?1:name==='clay'?.26:0;
   ceramic.transparent=dreamy>0;
   ceramic.userData.finish=finishes[name]?name:'clay';
   ceramic.needsUpdate=true;

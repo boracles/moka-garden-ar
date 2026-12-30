@@ -673,9 +673,11 @@ function applyBodyForm(form){
  for(let i=0;i<next.length;i+=3){
   let x=bodyFormBase[i],y=bodyFormBase[i+1],z=bodyFormBase[i+2],a=Math.abs(x),sign=Math.sign(x);
   const arm=smoothForm(a,.32,1.0)*smoothForm(y,1,1.42),top=smoothForm(y,1.46,2.18),belly=Math.exp(-Math.pow((y-.96)/.45,2));
+  if(form==='pebble'){x=sign*(Math.min(a,.34)*1.72+Math.max(0,a-.34)*.20);y=.08+y*.86-.32*(1-smoothForm(y,.12,.74))*y-.1*arm;z*=1.56;}
+  if(form==='seed'){x=sign*(Math.min(a,.31)*(1.20+.46*smoothForm(y,1.0,1.9))+Math.max(0,a-.31)*.22)+.13*top;y=.08+y*.94-.20*arm-.30*y*(1-smoothForm(y,.08,.78));z*=1.38;}
   if(form==='tower'){x=sign*(Math.min(a,.32)*.84+Math.max(0,a-.32)*.24)+.18*top;y+=.67*top-.36*arm;z*=1.3;}
   if(form==='round'){x*=1+.69*belly-.34*arm;y=.05+y*.80-.13*arm;z*=1+.95*belly;}
-  if(form==='wavy'){x*=1+.23*Math.sin(y*15+1)+.25*belly-.27*arm;y+=.22*sign*arm;z*=1.26+.23*Math.sin(y*16);}
+  if(form==='wavy'){x*=1+.12*Math.sin(y*10+1)+.18*belly-.22*arm;y+=.065*sign*arm;z*=1.15+.12*Math.sin(y*10);}
   if(form==='asym'){x=x*(.82+.26*Math.sin(y*4))+.23*Math.sin(y*2.9)*smoothForm(y,.1,.7);y+=.37*sign*arm+.22*top;z*=1.25;}
   next[i]=x;next[i+1]=y;next[i+2]=z;
  }
@@ -689,7 +691,7 @@ function applyBodyPattern(style){
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),phase=Math.atan2(z,x),wave=Math.sin(y*8+phase*1.8+.7*Math.sin(x*7));
   let t=style==='sunset'?smoothForm(y,.0,2.3)*2:style==='leaf'?1+Math.sin(x*9+y*8)*Math.cos(z*8-y*3):style==='confetti'?1.0+wave:1+Math.sin(y*8+phase*2.5);
-  t=Math.max(0,Math.min(1.999,t));const j=Math.floor(t);mix.copy(c[j]).lerp(c[j+1],style==='sunset'?t-j:smoothForm(t-j,.3,.7));mix.toArray(next,i*3);
+  t=Math.max(0,Math.min(1.999,t));const j=Math.floor(t);mix.copy(c[j]).lerp(c[j+1],t-j);mix.toArray(next,i*3);
  }
  restoreBrushAttribute(mesh,'color',next);updateClayFusion(avatar.model);rememberEdit({attribute:'color',changes:new Map([[mesh,old]])});ui('body-pattern').value='';
 }
@@ -704,7 +706,7 @@ function carveClayFeature(hits){
   if(right.lengthSq()<.01)right.crossVectors(new THREE.Vector3(0,0,1),normal);
   right.normalize();const up=new THREE.Vector3().crossVectors(normal,right).normalize();
   const old=ps.array.slice(),col=cs.array.slice(),next=old.slice(),paint=col.slice(),d=new THREE.Vector3();
-  const eye=kind==='face-round'||kind==='face-oval',width=(eye?.068:.14)*size,depth=(eye?.052:.064)*size,thick=.026*size;
+  const eye=kind==='face-round'||kind==='face-oval',width=(eye?.045:.125)*size,depth=(eye?.029:.039)*size,thick=.021*size;
   let count=0;
   for(let i=0;i<ps.count;i++){
    d.set(old[i*3],old[i*3+1],old[i*3+2]).sub(center);
@@ -715,7 +717,7 @@ function carveClayFeature(hits){
    else {const bend=kind==='face-smile'?1:kind==='face-frown'?-1:0;const line=bend*.065*size*((u/width)**2-.5);weight=Math.exp(-Math.pow((v-line)/thick,2)*2)*(1-smoothForm(Math.abs(u),width*.72,width+thick));}
    weight*=1-smoothForm(Math.abs(w),.055*size,.11*size);
    if(weight<.035)continue;count++;
-   for(let k=0;k<3;k++){next[i*3+k]-=normal.getComponent(k)*depth*weight;paint[i*3+k]*=1-(eye?.66:.53)*weight;}
+   for(let k=0;k<3;k++){next[i*3+k]-=normal.getComponent(k)*depth*weight;paint[i*3+k]*=1-(eye?.43:.31)*weight;}
   }
   if(!count)continue;
   if(!positions.has(mesh)){positions.set(mesh,old);colors.set(mesh,col);}
