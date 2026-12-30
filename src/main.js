@@ -732,7 +732,7 @@ ui('body-pattern').addEventListener('change',()=>applyBodyPattern(ui('body-patte
 ui('face-shape').addEventListener('change',updateBrushHint);
 ui('finish').addEventListener('change',()=>{
   invalidateRegistration();
-  setFinish(ui('finish').value);
+  setFinish(ui('finish').value.startsWith('fur')?'velvet':ui('finish').value);
 });
 
 for (const [part,controls] of Object.entries(partShapeControls)) for (const control of controls) {
@@ -1071,6 +1071,7 @@ ui('replay').addEventListener('click',()=>{
   preview(motionClip);
 });
 function gardenWork() {
+  mokaFurSync(displayAvatar(),ui('finish').value);
   const model=snapshotModel(displayAvatar());
   const rule=selectedRule();
   const animations=[motionClip,...clayClips.values()].filter(Boolean);
@@ -1451,10 +1452,66 @@ async function saveImage(blob,name) {
   return true;
 }
 // The character alone on a transparent background, sharp enough for slides and activity sheets.
+
+/* Real, exportable plush fibers. Rebuild only when the sculpt or paint changes. */
+const mokaFurCache=new WeakMap();
+const mokaFurMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:THREE.DoubleSide});
+function mokaFurSync(av,mode){
+ const model=av?.model;if(!model)return;
+ const enabled=mode==='fur'||mode==='furLong';
+ let st=mokaFurCache.get(model);
+ if(!enabled){if(st){st.hair.removeFromParent();st.hair.geometry.dispose();mokaFurCache.delete(model);}return;}
+ let host=null,largest=0;
+ model.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.mokaFur&&o.geometry?.attributes?.color&&o.geometry.attributes.normal&&o.geometry.attributes.position.count>largest){host=o;largest=o.geometry.attributes.position.count;}});
+ if(!host)return;
+ const g=host.geometry,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,k=g.attributes.skinIndex,sw=g.attributes.skinWeight,idx=g.index;
+ const key=[p.version,n.version,c.version,mode].join(':');
+ if(st?.host===host&&st.key===key)return;
+ if(st){st.hair.removeFromParent();st.hair.geometry.dispose();}
+ let rng=73819; const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
+ const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?12000:13000;
+ const vp=[],vc=[],vi=[],vw=[];
+ const attr=(id,a)=>[a.getX(id),a.getY(id),a.getZ(id)];
+ const len=v=>Math.hypot(...v)||1,unit=v=>{let l=len(v);return v.map(x=>x/l);};
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const add=(a,b,t=1)=>a.map((x,i)=>x+b[i]*t);
+ const weights=[];let total=0;
+ for(let t=0;t<triCount;t++){const ids=[0,1,2].map(j=>idx?idx.getX(t*3+j):t*3+j);const [a,b,d]=ids.map(i=>attr(i,p));total+=len(cross(add(b,a,-1),add(d,a,-1)))*.5;weights.push(total);}
+ if(total<.00001)return;
+ function emit(v,color,skin){vp.push(...v);vc.push(...color);if(k&&sw){vi.push(k.getX(skin),k.getY(skin),k.getZ(skin),k.getW(skin));vw.push(sw.getX(skin),sw.getY(skin),sw.getZ(skin),sw.getW(skin));}}
+ for(let t=0;t<sampleCount;t++){
+  const q=rand()*total;let lo=0,hi=triCount-1;while(lo<hi){const med=(lo+hi)>>1;if(weights[med]<q)lo=med+1;else hi=med;}
+  const ids=[0,1,2].map(j=>idx?idx.getX(lo*3+j):lo*3+j);
+  let u=rand(),v=rand();if(u+v>1){u=1-u;v=1-v;}const ww=[1-u-v,u,v],blend=a=>[0,1,2].map(j=>ids.reduce((sum,id,i)=>sum+attr(id,a)[j]*ww[i],0));
+  const pos=blend(p),normal=unit(blend(n)),col=blend(c);if(col.reduce((a,b)=>a+b,0)<.105)continue;
+  const axis=Math.abs(normal[1])>.85?[1,0,0]:[0,1,0],a=unit(cross(normal,axis)),b=unit(cross(normal,a));
+  const angle=rand()*Math.PI*2,side=add(a,b,Math.tan(angle*.5)*.2),side2=unit(cross(normal,side));
+  const dir=unit(add(add(normal,a,(rand()-.5)*.42),b,(rand()-.5)*.42));
+  const length=(mode==='furLong'?.052:.025)*(0.65+rand()*.9),width=(mode==='furLong'?.0020:.0017)*(0.7+rand()*.55);
+  const tip=add(pos,dir,length),tone=.78+rand()*.50,rootCol=col.map(x=>x*.72),tipCol=col.map(x=>Math.min(1,x*tone+.025));
+  const skin=ids[ww.indexOf(Math.max(...ww))];
+  for(const s of [unit(side),side2]){emit(add(pos,s,-width),rootCol,skin);emit(add(pos,s,width),rootCol,skin);emit(tip,tipCol,skin);}
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(vp),3));geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(vc),3));geo.computeVertexNormals();
+ if(k&&sw){geo.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint16Array(vi),4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(new Float32Array(vw),4));}
+ const hair=new host.constructor(geo,mokaFurMaterial);hair.name='PlushFibers';hair.userData.mokaFur=true;hair.position.copy(host.position);hair.quaternion.copy(host.quaternion);hair.scale.copy(host.scale);hair.frustumCulled=false;
+ if(host.isSkinnedMesh){hair.bindMode=host.bindMode;hair.bind(host.skeleton,host.bindMatrix);}
+ host.parent.add(hair);mokaFurCache.set(model,{hair,host,key});
+}
+function mokaPictureLink(blob,name){
+ let link=document.getElementById('picture-download');
+ if(!link){link=document.createElement('a');link.id='picture-download';link.className='secondary';link.textContent='PNG 다운로드';link.style.cssText='display:inline-block;padding:8px 10px;background:white;border-radius:8px;color:#263c31;font-size:13px;font-weight:600';document.getElementById('save-picture').parentElement.append(link);}
+ if(link.href.startsWith('blob:'))URL.revokeObjectURL(link.href);
+ link.href=URL.createObjectURL(blob);link.download=name;link.hidden=false;
+ return true;
+}
+
 function characterPicture() {
   if (!renderer) return Promise.resolve(null);
   const ratio=renderer.getPixelRatio();
-  renderer.setPixelRatio(3);
+  mokaFurSync(displayAvatar(),ui('finish').value);
+  renderer.setPixelRatio(Math.min(2.2,3000/Math.max(renderer.domElement.clientWidth,renderer.domElement.clientHeight)));
   renderer.render(scene,camera);
   const frame=document.createElement('canvas');
   frame.width=renderer.domElement.width;
@@ -1495,7 +1552,7 @@ ui('save-picture').addEventListener('click',async()=>{
   const blob=await characterPicture();
   if (!blob) return;
   const stamp=new Date().toTimeString().slice(0,8).replaceAll(':','');
-  if (await saveImage(blob,`또다른나-${stamp}.png`)) ui('stage-hint').textContent='캐릭터 그림을 저장했어요.';
+  if (mokaPictureLink(blob,`또다른나-${stamp}.png`)) ui('stage-hint').textContent='캐릭터 그림을 저장했어요.';
 });
 ui('ar-photo').addEventListener('click',async()=>{
   const blob=await ar.capture();
@@ -1576,6 +1633,7 @@ function draw(now) {
       camera.updateMatrixWorld();
       updateRigMarkers();
     }
+    mokaFurSync(displayAvatar(),ui('finish').value);
     renderer.render(scene,camera);
   }
   requestAnimationFrame(draw);
