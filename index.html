@@ -475,9 +475,15 @@ show(0)
  const xml='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><rect width="100%" height="100%" fill="#e1eee8"/><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(clone)+'</foreignObject></svg>'
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode()
  const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(img,0,0)
- const a=document.createElement('a');a.href=out.toDataURL('image/jpeg',.94);a.download='MOKA-workshop-'+Date.now()+'.jpg';a.click()
- }catch(e){console.error(e);alert('화면 저장을 지원하지 않는 브라우저예요. 기기의 화면 캡처를 사용해 주세요.')}
- finally{exportBtn.disabled=false;exportBtn.textContent=old}
+ const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.94))
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOKA-workshop-'+Date.now()+'.jpg'
+ const dialog=document.createElement('dialog');dialog.style.cssText='border:none;border-radius:20px;padding:16px;max-width:94vw;background:white;text-align:center'
+ const preview=new Image();preview.src=a.href;preview.style.cssText='display:block;max-width:85vw;max-height:70vh;margin-bottom:16px'
+ a.textContent='수업 화면 저장';a.className='primary';a.style.cssText='display:inline-block;background:#245d4c;color:white;padding:10px 20px;border-radius:10px;text-decoration:none'
+ const close=document.createElement('button');close.textContent='닫기';close.className='secondary';close.style.marginLeft='12px';close.onclick=()=>dialog.close()
+ dialog.append(preview,a,close);document.body.append(dialog);dialog.onclose=()=>{URL.revokeObjectURL(a.href);dialog.remove()};dialog.showModal()
+ }catch(e){console.error(e);exportBtn.title=e.message;exportBtn.textContent='저장 실패';setTimeout(()=>exportBtn.textContent=old,8000)}
+ finally{exportBtn.disabled=false;if(exportBtn.textContent==='저장 중')exportBtn.textContent=old}
  }
 })()
 </script>
