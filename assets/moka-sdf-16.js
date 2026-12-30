@@ -4319,7 +4319,7 @@ function mokaFurSync(av,mode,force=false){
  if(!force&&st?.host===host&&st.mode===mode){if(st.pending!==key){st.pending=key;st.changed=performance.now();return;}if(performance.now()-st.changed<170)return;}
  if(st){st.hair.removeFromParent();st.hair.geometry.dispose();}
  let rng=73819; const rand=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
- const triCount=Math.floor((idx?.count??p.count)/3),sampleCount=mode==='furLong'?100000:77000;
+ const triCount=Math.floor((idx?.count??p.count)/3),kk=g.userData.kkCoat&&mode==='furLong',sampleCount=kk?108000:mode==='furLong'?100000:77000;
  const vp=[],vc=[],vn=[],vi=[],vw=[];
  const attr=(id,a)=>[a.getX(id),a.getY(id),a.getZ(id)];
  const len=v=>Math.hypot(...v)||1,unit=v=>{let l=len(v);return v.map(x=>x/l);};
@@ -4335,6 +4335,27 @@ function mokaFurSync(av,mode,force=false){
   let u=rand(),v=rand();if(u+v>1){u=1-u;v=1-v;}const ww=[1-u-v,u,v],blend=a=>[0,1,2].map(j=>ids.reduce((sum,id,i)=>sum+attr(id,a)[j]*ww[i],0));
   if(g.attributes.mokaPile && !g.attributes.mokaPile.getX(ids[0]))continue;const pos=blend(p),normal=unit(blend(n)),col=blend(c);if(col.reduce((a,b)=>a+b,0)<.105)continue;
   const axis=Math.abs(normal[1])>.85?[1,0,0]:[0,1,0],a=unit(cross(normal,axis)),b=unit(cross(normal,a));
+  if(kk){
+    // A curved ribbon follows the growth direction. Trim around eyes and boots.
+    const [x,y,z]=pos,mask=g.attributes.mokaPile.getX(ids[0]);
+    if(mask<.48||y<.23)continue;
+    const edge=z>.20?Math.min(1,Math.max(0,(Math.hypot(x/.31,(y-1.238)/.177)-.91)*2.35)):1;
+    if(edge<.08)continue;
+    const wave=Math.sin(18*y+6*x+2*Math.sin(9*x+z*8)),flow=.36*wave+.23*Math.sin(17*x+6*z)+.13;
+    const L=(.103+.053*rand())*edge*(Math.abs(x)>.55?.61:1);
+    const tilt=(rand()-.5)*.28,fall=[flow+tilt,-1.12,.13*Math.cos(18*x)];
+    const base=add(pos,normal,-.003),mid=add(add(pos,normal,L*.34),fall,L*.34);
+    const end=add(add(pos,normal,L*(.45+.11*rand())),fall,L*.86);
+    const tangent=unit(add(end,base,-1)),axis2=unit(cross(tangent,[0,0,1]));
+    const side=unit(add(axis2,cross(tangent,axis2),rand()*2-1)),w0=.0028+rand()*.002;
+    const shade=.84+rand()*.24+.08*wave,root=col.map(v=>v*.68),half=col.map(v=>v*shade),tip=col.map((v,i)=>Math.min(1,v*shade*1.14+[.044,.012,.019][i]));
+    const skin=ids[ww.indexOf(Math.max(...ww))],l=add(base,side,-w0),r=add(base,side,w0),m=add(mid,side,-w0*.62),p2=add(mid,side,w0*.62);
+    const nn=unit(add(normal,[flow*.26,.16,0]));
+    emit(l,root,skin,nn);emit(r,root,skin,nn);emit(m,half,skin,nn);
+    emit(m,half,skin,nn);emit(r,root,skin,nn);emit(p2,half,skin,nn);
+    emit(m,half,skin,nn);emit(p2,half,skin,nn);emit(end,tip,skin,nn);
+    continue;
+  }
   const angle=rand()*Math.PI*2,side=add(a,b,Math.tan(angle*.5)*.2),side2=unit(cross(normal,side));
   const dir=unit(add(add(add(normal,a,(rand()-.5)*.32),b,(rand()-.5)*.32),[.14*Math.sin(pos[1]*14+pos[0]*6),-.48,.04],1));
   const length=(mode==='furLong'?.067:.032)*(0.65+rand()*.75),width=(mode==='furLong'?.0025:.0021)*(0.8+rand()*.4);
@@ -4369,7 +4390,7 @@ const mokaExampleSpecs=[
  ['성큼이 · 긴 다리로 걷기',0,0,'clay','#17265c','#383186',0,0,1.85],
  ['찰랑이 · 머리카락 휘날리기',0,0,'velvet','#113596','#195ddd',0,0,.35],
  ['활짝이 · 꽃잎 고개 들기',0,0,'glossy','#fa6420','#ff9b12',0,0,-1.4],
- ['꼬옥이 · 두 팔로 귀 가리기',0,0,'furLong','#d12d74','#ff7793',0,0,1.2],
+ ['꼬옥이 · 두 팔로 귀 가리기',0,0,'furLong','#d92968','#ff91a3',0,0,.56],
  ['반짝이 · 더듬이 흔들며 춤추기',0,0,'pearl','#6620bc','#df51cc',0,0,-1],
  ['구슬별 · 양손으로 무지개 들기',0,0,'glossy','#e46853','#ffb49a',0,0,.55],
  ['방울보 · 방울 다리로 뛰기',0,0,'glossy','#ce071b','#ff3425',0,0,-1.1],
@@ -4389,7 +4410,7 @@ function mokaMakeExample(spec,av=sh(),posed=true){
  [.25,.4,1.11,.159,.047,.77,.042,.21],
  [.21,.43,.86,.108,.052,.83,.046,.54],
  [.26,.47,.57,.123,.075,.56,.055,.57],
- [.47,.83,.245,.206,.15,.88,.12,.31],
+ [.51,.762,.245,.20,.15,.91,.129,.278],
  [.405,.59,.46,.18,.095,.65,.083,.205],[.325,.72,.62,.18,.084,.81,.072,.055],[.225,.46,.92,.175,.071,.91,.065,.59],[.49,.73,.55,.133,.037,.51,.09,.02],[.56,.56,.64,.117,.049,.47,.04,.085]][id];
  const CY=leg+ry*.82+.09,AY=CY+ry*.23,HY=CY+ey,pi=Math.PI,TAU=pi*2;
  const V=(...a)=>new w(...a),C=x=>new Le(x),mix=(a,b,t)=>C(a).lerp(C(b),Math.max(0,Math.min(1,t))),ink='#191027',milk='#fff4dd',mint='#6ef2aa',pink='#fd4076',yellow='#ffcd1c',blue='#1647e3',red='#ec3128';
@@ -4419,10 +4440,10 @@ function mokaMakeExample(spec,av=sh(),posed=true){
  if(id===11)return mix('#7128e9','#ff71bc',.45+.37*Math.sin(8*y+5*x+4*z));
  return mix(body,light,k)};
  const depth=rx*[.89,.88,.92,.59,.92,.87,.91,.84,.91,.84,.82,.9,.86,.88,.64,.8][id];
- const exponent=[.85,.98,.85,.78,.84,1,.94,.8,.98,.95,.70,.92,.92,.96,.81,1][id], taper=[.09,.27,-.08,.03,-.05,.18,.02,.12,.02,.26,.07,.17,.42,.21,.1,0][id];
+ const exponent=[.85,.98,.85,.78,.84,1,.94,.8,.98,.95,.88,.92,.92,.96,.81,1][id], taper=[.09,.27,-.08,.03,-.05,.18,.02,.12,.02,.26,.152,.17,.42,.21,.1,0][id];
  
 // Sample a smooth union in bind space. One surface-net vertex per boundary cell.
-const handR=ar*(id===1?1.96:id===10?1.12:id===7?1.6:1.15);
+const handR=ar*(id===1?1.96:id===10?1.31:id===7?1.6:1.15);
 const footR=id===2?.19:id===7?.128:id===0?.114:Math.min(lr*1.28,gap*.95);
 const power=2/exponent, bendY=id===8?.17:id===7?-.14:id===3?-.10:0;
 const sclamp=q=>Math.max(0,Math.min(1,q));
@@ -4502,7 +4523,7 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  [[.12,.17],[-.11,-.31],.23,-.1],[[-.95,-.24],[.15,.95],-.29,-.22],
  [[.36,.52],[.2,.73],.12,.13],[[-1.22,-.14],[-.77,-.22],-.09,.1],
  [[-.42,.59],[.23,-.42],-.24,-.26],[[.15,.7],[-.94,-.32],.18,.1],
- [[-.49,2.56],[-.49,2.56],.0,-.12],[[.38,.75],[-.49,.37],.24,-.22],[[.47,1.02],[.47,1.02],0,0],[[-.94,-.88],[-.4,-1.3],-.15,.14],[[.06,.22],[.11,-.26],.02,.04],[[-1.06,.51],[-.91,-.31],.2,-.18]][id];
+ [[-.34,2.54],[-.43,2.62],.018,-.17],[[.38,.75],[-.49,.37],.24,-.22],[[.47,1.02],[.47,1.02],0,0],[[-.94,-.88],[-.4,-1.3],-.15,.14],[[.06,.22],[.11,-.26],.02,.04],[[-1.06,.51],[-.91,-.31],.2,-.18]][id];
  turn('Spine',angles[2]);turn('Head',angles[3]);
  for(const s of [-1,1]){
  const t=s>0?'L':'R',A='UpperArm'+t,F='Forearm'+t,L='Thigh'+t,K='Shin'+t;
@@ -4518,7 +4539,7 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  if(id===14){egg([ax(.55),AY,0],[.19,.145,.14],sleeve,askin,0,0,.55)
  for(const d of [-1,1]){let x=s*.62,y=CY+d*.58;egg([s*.37,CY+d*.38,0],[.38,.14,.13],body,trunk,0,d*s*.8);egg([s*.515,CY+d*.49,0],[.137,.126,.15],red,trunk,0,d*s*.8,.5);egg([x,y,0],[.128,.097,.112],hand,trunk,0,d*s*.8);for(let j=-1;j<=1;j++)tube([[x,y,0],[x+s*.11,y+d*.11,0],[x+s*(.16+j*.058),y+d*(.16-j*.058),0]],[.025,.023],hand,trunk)}}
  if(id===4){grid(40,32,(u,a)=>{const r=Math.sin(pi*u)**.55;return [ax(u-.02),AY-.22*r+.25*r*Math.cos(a)+.03*Math.cos(7*pi*u),.11*r*Math.sin(a)]},(x,y,z)=>mix('#ffbcba','#ea496b',Math.abs(x)),askin,0);}
- const hr=ar*(id===1?1.96:id===10?1.12:id===7?1.6:1.15);
+ const hr=ar*(id===1?1.96:id===10?1.31:id===7?1.6:1.15);
  if([0,1,3,7,12,14].includes(id))for(let k=-1;k<=1;k++)tube([[tip,AY+k*hr*.4,.055],[tip+s*hr,AY+k*hr*.8,.05],[tip+s*hr*(k===0?1.96:1.67),AY+k*hr*1.18,.054]],[hr*.33,hr*.29,hr*.24],hand,F,0,14);
  if(id===0)egg([lx,.20,.005],[.088,.185,.088],shoe,K,0,0,.44);
  const foot=id===2?.245:id===7?.141:id===0?.114:Math.min(lr*1.28,gap*.95);
@@ -4548,9 +4569,14 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  if(id===8){fz=.26;
  for(let i=0;i<11;i++){let a=-.77+i*.465,u=Math.cos(a),v=Math.sin(a),r=.59+.11*Math.sin(7*i);const tip=[r*u-.15*v,HY+r*v+.08*u,-.06];tube([[.17*u,HY+.16*v,0],[.39*u+.16*v,HY+.35*v-.12*u,-.065],[.46*u-.23*v,HY+.46*v+.18*u,-.10],tip],[.106,.08,.05,.038],(x,y,z)=>mix('#10256b','#72e7b5',smooth((Math.hypot(x,y-HY)-r+.14)/.15)),'Head');egg(tip,[.046,.045,.044],'#7deab7');}}
  if(id===9){fz=.206;for(let k=0;k<9;k++){const a=k*TAU/9;egg([.343*Math.cos(a),HY+.34*Math.sin(a),-.054],[.249,.122,.117],k%3===0?'#fa4520':'#ff7426','Head',0,a,.91);}}
- if(id===10){egg([0,HY,fz-.013],[.268,.151,.084],'#ec4b68');fz+=.075;for(const s of [-1,1])egg([s*.177,HY-.036,fz-.015],[.064,.062,.04],'#ff3442');}
+ if(id===10){
+   egg([0,HY,fz-.008],[.305,.174,.116],'#ff797f','Head',0,0,.89,0,34);
+   fz+=.106;
+   for(const s of [-1,1])egg([s*.202,HY-.048,fz-.035],[.068,.061,.045],'#ff4759');
+   tube([[-.044,HY-.078,fz+.002],[0,HY-.057,fz+.008],[.044,HY-.078,fz+.002]],[.009,.012,.009],'#521935');
+ }
  if(id===11){for(let k=-3;k<=3;k++){const a=.37*k,tip=[.54*Math.sin(a),CY+.76*Math.cos(a)+.13,0];tube([[.27*Math.sin(a),CY+.4*Math.cos(a),0],[.43*Math.sin(a),CY+.62*Math.cos(a),.06],tip],[.058,.037,.031],body);egg(tip,[.081,.083,.083],k%2?'#7cf2cb':'#fdda19');}}
- const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.075,.035,0,.01],[2,.097,.032,.006,-.007],[2,.103,.064,-.01,.013],[2,.051,.016,0,0],[2,.043,.022,0,.004],[2,.103,.043,.008,0],[2,.063,.048,.006,.002]][id];
+ const [count,sep,er,gx,gy]=[[2,.091,.084,-.012,.009],[2,.115,.046,.014,.013],[2,.12,.069,.025,-.007],[3,.201,.102,.044,.006],[2,.10,.049,.014,0],[2,.076,.037,-.008,0],[2,.134,.085,.014,.018],[2,.127,.07,.026,-.004],[2,.083,.051,.015,0],[2,.075,.035,0,.01],[2,.106,.044,.001,.007],[2,.103,.064,-.01,.013],[2,.051,.016,0,0],[2,.043,.022,0,.004],[2,.103,.043,.008,0],[2,.063,.048,.006,.002]][id];
  for(let i=0;i<count;i++){
  const x=sep*(count===3?i-1:2*i-1),y=HY+(id===3?.027*Math.sin(5*i):0),z=fz-.5*fz*(x/(id===8?.29:rx))**2+(id===0?.065:id===6?.047:.003);
  const white=[0,2,3,6,7,8,11,14,15].includes(id),q=white?er*.51:er;
@@ -4565,7 +4591,7 @@ const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  if(id===3)for(let k=-2;k<=2;k++)egg([k*.042,yy+.009-.003*k,z+.024],[.018,.013,.009],milk);}
  const g=new Gt();
  const attr=(name,array,n)=>g.setAttribute(name,new rt(array,n));
- attr('position',new Float32Array(verts),3);attr('color',new Float32Array(cols),3);attr('skinIndex',new Uint16Array(keys),4);attr('skinWeight',new Float32Array(weights),4);attr('mokaPile',new Float32Array(fuzz),1);
+ attr('position',new Float32Array(verts),3);attr('color',new Float32Array(cols),3);attr('skinIndex',new Uint16Array(keys),4);attr('skinWeight',new Float32Array(weights),4);attr('mokaPile',new Float32Array(fuzz),1);g.userData.kkCoat=id===10;
  g.setIndex(faces);g.computeVertexNormals();
  g.userData.solidCount=solidCount;g.userData.solidIndices=solidIndices;g.computeBoundingSphere();g.computeBoundingBox();M.geometry.dispose();M.geometry=g;M.boundingBox=null;M.boundingSphere=null;M.bind(M.skeleton);M.skeleton.update();
  mokaExampleFinish(av,spec[3]);av.model.userData.studioBody=true;av.artPose=pose;if(posed)D8(av,pose);mokaFurSync(av,spec[3],true);return av;
@@ -4591,6 +4617,22 @@ async function mokaCaptureExample(av,spec){
  crop.getContext('2d').drawImage(frame,x0,y0,cropW,cropH,pad,pad,cropW*s,cropH*s);
  return new Promise(resolve=>crop.toBlob(resolve,'image/png'));
 }
+async function exportMokaCutout(spec){
+ const panel=document.createElement('section');
+ panel.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;background:#f5f4ef;color:#18281e;gap:12px';
+ document.body.append(panel);panel.textContent='캐릭터를 렌더링하고 있어요';
+ try{
+ const av=mokaMakeExample(spec),blob=await mokaCaptureExample(av,spec);
+ const img=new Image(),link=document.createElement('a');
+ img.src=URL.createObjectURL(blob);img.alt=spec[0];img.style.cssText='max-width:90vw;max-height:78vh';
+ link.href=img.src;link.download='MOKA-'+(mokaExampleSpecs.indexOf(spec)+1)+'.png';link.textContent=spec[0]+' · 투명 PNG 저장';
+ panel.replaceChildren(img,link);
+ mokaFurSync(av,'clay',true);
+ av.model.traverse(o=>{if(o.isMesh)o.geometry?.dispose()});
+ }catch(err){panel.textContent=err.message}
+}
+const cutoutSpec=mokaExampleSpecs[Number(new URLSearchParams(location.search).get('cutout'))-1];
+if(cutoutSpec)exportMokaCutout(cutoutSpec);
 function mokaInstallExampleGallery(){
  const panel=document.createElement('section');panel.style.cssText='position:fixed;inset:0;z-index:99999;background:#f8f4ee;overflow:auto;padding:32px;font-family:system-ui;color:#23382f';
  const title=document.createElement('h1');title.textContent='또 다른 나 · 열여섯 가지 몸짓';panel.append(title);
