@@ -204,6 +204,7 @@ function frameModel(model,front=false,rear=false) {
 function refreshEditor() {
   ui('undo').disabled=showingExample||!undoStack.length;
   ui('body-form').disabled=showingExample||avatar.parts.size>0||avatar.decorations.length>0;
+  for(const id of ['body-arm-length','body-leg-length','body-head-size','body-width'])if(ui(id))ui(id).disabled=ui('body-form').disabled;
   ui('rig-preview').disabled=!avatar.bodyMesh;
   ui('extension-place-setting').hidden=!avatar.parts.has('extension');
   for (const button of document.querySelectorAll('[data-part]')) {
@@ -690,9 +691,22 @@ function mokaRoundedShape(form,base){
  }
  return out;
 }
+
+function mokaProportions(out){
+ const val=id=>Number(document.getElementById(id)?.value??100)/100;
+ const arm=val('body-arm-length'),leg=val('body-leg-length'),head=val('body-head-size'),torso=val('body-width');
+ for(let i=0;i<out.length;i+=3){
+  const x=out[i],y=out[i+1],z=out[i+2],a=Math.abs(x),sign=Math.sign(x);
+  const h=smoothForm(y,1.50,1.88),armMask=smoothForm(y,.92,1.35),core=.38*Math.tanh(a/.38);
+  out[i]=sign*(a+core*(torso-1)*(1-h)+(a-core)*(arm-1)*armMask+ a*(head-1)*h);
+  out[i+1]=y+(leg-1)*Math.min(y,.78)+(head-1)*Math.max(0,y-1.58);
+  out[i+2]=z*(1+(torso-1)*.6*(1-h)+(head-1)*h);
+ }
+ return out;
+}
 function applyBodyForm(form){
  if(showingExample||step!=='make'||avatar.parts.size||avatar.decorations.length)return;
- const mesh=avatar.bodyMesh,old=mesh.geometry.getAttribute('position').array.slice(),next=mokaRoundedShape(form,bodyFormBase);
+ const mesh=avatar.bodyMesh,old=mesh.geometry.getAttribute('position').array.slice(),next=mokaProportions(mokaRoundedShape(form,bodyFormBase));
  restoreBrushAttribute(mesh,'position',next);invalidateBodyRig();updateClayFusion(avatar.model);frameModel(avatar.model,true);rememberEdit({attribute:'position',changes:new Map([[mesh,old]])});
 }
 function applyBodyPattern(style){
@@ -741,6 +755,7 @@ function carveClayFeature(hits){
  invalidateBodyRig();updateClayFusion(avatar.model);rememberEdit({attribute:'position',changes:positions,extraColors:colors});
 }
 ui('body-form').addEventListener('change',()=>applyBodyForm(ui('body-form').value));
+for(const id of ['body-arm-length','body-leg-length','body-head-size','body-width'])document.getElementById(id)?.addEventListener('change',()=>applyBodyForm(document.getElementById('body-form').value));
 ui('body-pattern').addEventListener('change',()=>applyBodyPattern(ui('body-pattern').value));
 
 ui('face-shape').addEventListener('change',updateBrushHint);
