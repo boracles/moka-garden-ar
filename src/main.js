@@ -2010,7 +2010,11 @@ async function mokaCaptureExample(av,spec){
  for(const child of scene.children)if(child.isLight){const light=child.clone();light.intensity*=light.isHemisphereLight?.38:.65;art.add(light);}art.environmentIntensity=.36;
  art.add(av.model);art.updateMatrixWorld(true);av.model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
  const bb=new THREE.Box3().setFromObject(av.model,true),center=bb.getCenter(new THREE.Vector3()),size=bb.getSize(new THREE.Vector3()),r=Math.max(size.x,size.y,size.z)*.60;
- const cam=new THREE.OrthographicCamera(-r,r,r,-r,.1,30);cam.position.copy(center).add(new THREE.Vector3(spec[8],.25,6));cam.lookAt(center);
+ const cam=new THREE.OrthographicCamera(-r,r,r,-r,.1,30);cam.position.copy(center).add(new THREE.Vector3(spec[8],.25,6));const turnView=new URLSearchParams(location.search).get('viewpoint');
+ if(['front','side','back'].includes(turnView)){
+   cam.position.copy(center);cam.position[turnView==='side'?'x':'z']+=turnView==='back'?-6:6;
+ }
+ cam.lookAt(center);
  const pixel=renderer.getPixelRatio(),ow=renderer.domElement.width/pixel,oh=renderer.domElement.height/pixel;
  let frame=document.createElement('canvas');frame.width=1024;frame.height=1024;const ctx=frame.getContext('2d',{willReadFrequently:true});
  const exp=renderer.toneMappingExposure;try{renderer.toneMappingExposure=.73;renderer.setPixelRatio(1);renderer.setSize(1024,1024,false);renderer.render(art,cam);ctx.drawImage(renderer.domElement,0,0);}
