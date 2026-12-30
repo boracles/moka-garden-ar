@@ -1740,7 +1740,7 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const depth=rx*[.89,.88,.92,.59,.92,.87,.91,.84,.91,.84,.82,.9,.86,.88,.64,.8][id];
  const exponent=[.85,.98,.85,.78,.84,1,.94,.8,.98,.95,.70,.92,.92,.96,.81,1][id], taper=[.09,.27,-.08,.03,-.05,.18,.02,.12,.02,.26,.07,.17,.42,.21,.1,0][id];
  egg([0,CY,0],[rx,ry,depth],baseCol,trunk,1,0,exponent,taper,id===3||id===7?92:52);
- const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
+ const torsoCount=verts.length/3, roots=[];const pose={};const turn=(n,z=0,x=0,y=0)=>pose[n]=[x,y,z];
  const angles=[
  [[.54,.48],[.28,.47],.29,.12],[[.52,.82],[-1.11,-.23],-.14,.1],
  [[-.72,-.35],[-.16,.34],.10,-.14], [[-1.16,.14],[-1.12,-.4],.12,-.09],
@@ -1766,13 +1766,13 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  if(id===12)for(let j=-1;j<=1;j++)egg([lx+j*.088,.078,.103],[.069,.079,.107],['#585278','#9dcfd2','#e8a32b'][j+1],K)
  if(id===14){egg([ax(.55),AY,0],[.19,.145,.14],sleeve,askin,0,0,.55)
  for(const d of [-1,1]){let x=s*.62,y=CY+d*.58;egg([s*.37,CY+d*.38,0],[.38,.14,.13],body,trunk,0,d*s*.8);egg([s*.515,CY+d*.49,0],[.137,.126,.15],red,trunk,0,d*s*.8,.5);egg([x,y,0],[.128,.097,.112],hand,trunk,0,d*s*.8);for(let j=-1;j<=1;j++)tube([[x,y,0],[x+s*.11,y+d*.11,0],[x+s*(.16+j*.058),y+d*(.16-j*.058),0]],[.025,.023],hand,trunk)}}
- tube([[ax(-.09),AY,0],[ax(.3),AY+bend,0],[ax(.7),AY-bend,.035],[tip,AY,.045]],[ar,ar*1.04,ar*.87,ar*.95,ar*.82],sleeve,askin,[6,10].includes(id)?1:0,42);
- if(id===4){grid(40,32,(u,a)=>{const r=Math.sin(pi*u)**.55;return [ax(u-.02),AY-.22*r+.25*r*Math.cos(a)+.03*Math.cos(7*pi*u),.11*r*Math.sin(a)]},(x,y,z)=>mix('#ffbcba','#ea496b',Math.abs(x)),askin,0);}
+ const armStart=verts.length/3; tube([[ax(-.18),AY,0],[ax(.3),AY+bend,0],[ax(.7),AY-bend,.035],[tip,AY,.045]],[ar*1.42,ar*1.16,ar*1.01,ar,ar*.87,ar*.95,ar*.82],sleeve,askin,[6,10].includes(id)?1:0,42);
+ roots.push([armStart,verts.length/3,s,true]); if(id===4){grid(40,32,(u,a)=>{const r=Math.sin(pi*u)**.55;return [ax(u-.02),AY-.22*r+.25*r*Math.cos(a)+.03*Math.cos(7*pi*u),.11*r*Math.sin(a)]},(x,y,z)=>mix('#ffbcba','#ea496b',Math.abs(x)),askin,0);}
  const hr=ar*(id===1?1.96:id===10?1.12:id===7?1.6:1.15);
  egg([tip,AY,.045],[hr*1.03,hr,hr*.80],hand,F,id===10?1:0);
  if([0,1,3,7,12,14].includes(id))for(let k=-1;k<=1;k++)tube([[tip,AY+k*hr*.4,.055],[tip+s*hr,AY+k*hr*.8,.05],[tip+s*hr*(k===0?1.96:1.67),AY+k*hr*1.18,.054]],[hr*.33,hr*.29,hr*.24],hand,F,0,14);
- tube([[lx,leg+.18,0],[lx,leg*.77,0],[lx+(id===8?s*.14:0),leg*.36,0],[lx,.065,0]],[lr*1.09,lr,lr*.88,lr*.76,lr*.8],id===7?'#15132c':id===0?'#e42f32':id===3?'#ca3933':baseCol,lskin,id===6?1:0,40);
- if(id===0)egg([lx,.20,.005],[.088,.185,.088],shoe,K,0,0,.44);
+ const legStart=verts.length/3;tube([[lx,leg+.18,0],[lx,leg*.77,0],[lx+(id===8?s*.14:0),leg*.36,0],[lx,.065,0]],[lr*1.4,lr*1.2,lr*1.02,lr,lr*.88,lr*.76,lr*.8],id===7?'#15132c':id===0?'#e42f32':id===3?'#ca3933':baseCol,lskin,id===6?1:0,40);
+ roots.push([legStart,verts.length/3,s,false]);if(id===0)egg([lx,.20,.005],[.088,.185,.088],shoe,K,0,0,.44);
  const foot=id===2?.245:id===7?.141:id===0?.114:Math.min(lr*1.28,gap*.95);
  egg([lx,.086,foot*.45],[foot,foot*(id===2?.55:.72),foot*1.59],shoe,K,0,0,.75);
  if(id===2||id===7)for(let k=0;k<3;k++)egg([lx,.086+foot*.52,foot*(.57+.29*k)],[foot*.61,.014,.019],milk,K);
@@ -1819,7 +1819,31 @@ function mokaMakeExample(spec,av=createAvatar(),posed=true){
  const g=new THREE.BufferGeometry();
  const attr=(name,array,n)=>g.setAttribute(name,new THREE.BufferAttribute(array,n));
  attr('position',new Float32Array(verts),3);attr('color',new Float32Array(cols),3);attr('skinIndex',new Uint16Array(keys),4);attr('skinWeight',new Float32Array(weights),4);attr('mokaPile',new Float32Array(fuzz),1);
- g.setIndex(faces);g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox();M.geometry.dispose();M.geometry=g;M.boundingBox=null;M.boundingSphere=null;M.bind(M.skeleton);M.skeleton.update();
+ g.setIndex(faces);g.computeVertexNormals();
+ // Match normals on both sides of each seam using the same implicit torso and limb fields.
+ if(id!==13){
+ const normal=g.attributes.normal, power=2/exponent;
+ function field(x,y,z){
+ const h=(y-CY)/ry,k=Math.max(.25,1-taper*h);
+ return rx*((Math.abs(x/(rx*k))**power+Math.abs(z/(depth*k))**power+Math.abs(h)**power)**(1/power)-1)
+ }
+ for(const [lo,hi,s,upper] of roots){
+ const radius=upper?ar:lr,band=Math.min(.096,radius*1.14);
+ for(let j=0;j<hi;j++){
+ if(j===torsoCount)j=lo;
+ const x=verts[3*j],y=verts[3*j+1],z=verts[3*j+2];
+ if(upper?(x*s<shoulder-.10||Math.abs(y-AY)>radius*2.4):(y>leg+.11||s*x<0))continue;
+ const a=upper?0:x-s*gap,b=upper?y-AY:0,d=z-(upper?.009:0);
+ const delta=field(x,y,z)-(Math.hypot(a,b,d)-radius*1.07);
+ if(Math.abs(delta)>band)continue;
+ const e=.001,N=V(field(x+e,y,z)-field(x-e,y,z),field(x,y+e,z)-field(x,y-e,z),field(x,y,z+e)-field(x,y,z-e)).normalize();
+ const target=N.lerp(V(a,b,d).normalize(),smooth(.5+.5*delta/band)).normalize();
+ const out=V(normal.getX(j),normal.getY(j),normal.getZ(j)).lerp(target,1-smooth((Math.abs(delta)/band-.25)/.75)).normalize();
+ normal.setXYZ(j,out.x,out.y,out.z);
+ }
+ }
+ }
+ g.computeBoundingSphere();g.computeBoundingBox();M.geometry.dispose();M.geometry=g;M.boundingBox=null;M.boundingSphere=null;M.bind(M.skeleton);M.skeleton.update();
  mokaExampleFinish(av,spec[3]);av.model.userData.studioBody=true;av.artPose=pose;if(posed)applyPose(av,pose);mokaFurSync(av,spec[3],true);return av;
 }
 function mokaExampleFinish(av,finish){
