@@ -203,6 +203,7 @@ function frameModel(model,front=false,rear=false) {
 
 function refreshEditor() {
   ui('undo').disabled=showingExample||!undoStack.length;
+  ui('body-form').disabled=showingExample||avatar.parts.size>0||avatar.decorations.length>0;
   ui('rig-preview').disabled=!avatar.bodyMesh;
   ui('extension-place-setting').hidden=!avatar.parts.has('extension');
   for (const button of document.querySelectorAll('[data-part]')) {
@@ -662,6 +663,65 @@ for (const button of document.querySelectorAll('[data-tool]')) {
   button.addEventListener('click',()=>selectTool(button.dataset.tool));
 }
 ui('brush-shape').addEventListener('change',updateBrushHint);
+
+// Sculptural body shapes preserve the original mesh topology. Choose a base before adding parts.
+const bodyFormBase=avatar.bodyMesh.geometry.getAttribute('position').array.slice();
+const smoothForm=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+function applyBodyForm(form){
+ if(showingExample||step!=='make'||avatar.parts.size||avatar.decorations.length)return;
+ const mesh=avatar.bodyMesh,old=mesh.geometry.getAttribute('position').array.slice(),next=bodyFormBase.slice();
+ for(let i=0;i<next.length;i+=3){
+  let x=bodyFormBase[i],y=bodyFormBase[i+1],z=bodyFormBase[i+2],a=Math.abs(x),sign=Math.sign(x);
+  const arm=smoothForm(a,.32,1.0)*smoothForm(y,1,1.42),top=smoothForm(y,1.46,2.18),belly=Math.exp(-Math.pow((y-.96)/.45,2));
+  if(form==='tower'){x=sign*(Math.min(a,.32)*.84+Math.max(0,a-.32)*.24)+.18*top;y+=.67*top-.36*arm;z*=1.3;}
+  if(form==='round'){x*=1+.69*belly-.34*arm;y=.05+y*.80-.13*arm;z*=1+.95*belly;}
+  if(form==='wavy'){x*=1+.23*Math.sin(y*15+1)+.25*belly-.27*arm;y+=.22*sign*arm;z*=1.26+.23*Math.sin(y*16);}
+  if(form==='asym'){x=x*(.82+.26*Math.sin(y*4))+.23*Math.sin(y*2.9)*smoothForm(y,.1,.7);y+=.37*sign*arm+.22*top;z*=1.25;}
+  next[i]=x;next[i+1]=y;next[i+2]=z;
+ }
+ restoreBrushAttribute(mesh,'position',next);invalidateBodyRig();updateClayFusion(avatar.model);frameModel(avatar.model,true);rememberEdit({attribute:'position',changes:new Map([[mesh,old]])});
+}
+function applyBodyPattern(style){
+ if(!style||showingExample||step!=='make')return;
+ const mesh=avatar.bodyMesh,p=mesh.geometry.getAttribute('position'),colors=mesh.geometry.getAttribute('color'),old=colors.array.slice(),next=old.slice();
+ const pal={ocean:['#153FA5','#16C8C1','#FF834C'],sunset:['#F8CA3E','#ED5B64','#823CAB'],confetti:['#FF60A9','#FFD641','#548BE0'],leaf:['#345E35','#91CE57','#D9B9F3']}[style];
+ const c=pal.map(v=>new THREE.Color(v)),mix=c[0].clone();
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),phase=Math.atan2(z,x),wave=Math.sin(y*8+phase*1.8+.7*Math.sin(x*7));
+  let t=style==='sunset'?smoothForm(y,.0,2.3)*2:style==='leaf'?1+Math.sin(x*9+y*8)*Math.cos(z*8-y*3):style==='confetti'?1.0+wave:1+Math.sin(y*8+phase*2.5);
+  t=Math.max(0,Math.min(1.999,t));const j=Math.floor(t);mix.copy(c[j]).lerp(c[j+1],style==='sunset'?t-j:smoothForm(t-j,.3,.7));mix.toArray(next,i*3);
+ }
+ restoreBrushAttribute(mesh,'color',next);updateClayFusion(avatar.model);rememberEdit({attribute:'color',changes:new Map([[mesh,old]])});ui('body-pattern').value='';
+}
+function carveClayMouth(hit){
+ const mesh=hit.object,geo=mesh.geometry,ps=geo.getAttribute('position'),cs=geo.getAttribute('color');
+ if(!ps||!cs||!hit.face)return false;
+ const kind=ui('face-shape').value,size=Number(ui('face-size').value);
+ const center=mesh.worldToLocal(hit.point.clone()),normal=hit.face.normal.clone().normalize();
+ let right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),normal);
+ if(right.lengthSq()<.01)right.crossVectors(new THREE.Vector3(0,0,1),normal);
+ right.normalize();const up=new THREE.Vector3().crossVectors(normal,right).normalize();
+ const old=ps.array.slice(),col=cs.array.slice(),next=old.slice(),paint=col.slice(),d=new THREE.Vector3();
+ const width=.15*size,depth=.063*size,thick=.033*size;
+ let count=0;
+ for(let i=0;i<ps.count;i++){
+  d.set(old[i*3],old[i*3+1],old[i*3+2]).sub(center);
+  const u=d.dot(right),v=d.dot(up),w=d.dot(normal);
+  if(Math.abs(u)>width+thick||Math.abs(v)>.16*size||Math.abs(w)>.12*size)continue;
+  let weight;
+  if(kind==='face-o'){let rr=Math.sqrt((u/(width*.66))**2+(v/(width*.78))**2);weight=1-smoothForm(rr,.39,1.0);}
+  else {const bend=kind==='face-smile'?1:kind==='face-frown'?-1:0;const line=bend*.065*size*((u/width)**2-.5); weight=Math.exp(-Math.pow((v-line)/thick,2)*2)*(1-smoothForm(Math.abs(u),width*.72,width+thick));}
+  weight*=1-smoothForm(Math.abs(w),.065*size,.12*size);
+  if(weight<.035)continue;
+  count++;for(let k=0;k<3;k++){next[i*3+k]-=normal.getComponent(k)*depth*weight;paint[i*3+k]*=1-.57*weight;}
+ }
+ if(!count)return false;
+ restoreBrushAttribute(mesh,'position',next);restoreBrushAttribute(mesh,'color',paint);invalidateBodyRig();updateClayFusion(avatar.model);
+ rememberEdit({attribute:'position',changes:new Map([[mesh,old]]),extraColors:new Map([[mesh,col]])});return true;
+}
+ui('body-form').addEventListener('change',()=>applyBodyForm(ui('body-form').value));
+ui('body-pattern').addEventListener('change',()=>applyBodyPattern(ui('body-pattern').value));
+
 ui('face-shape').addEventListener('change',()=>{
   const shape=ui('face-shape').value;
   ui('face-color').value=shape==='face-cheek'?'#ee8b9e':shape==='face-heart'?'#da4c42':'#282e31';
@@ -847,6 +907,7 @@ if (renderer) {
       updateClayFusion(avatar.model);
       return;
     }
+    if (tool==='face' && ui('mouth-style').value==='carve' && ['face-smile','face-o','face-flat','face-frown'].includes(ui('face-shape').value)) {carveClayMouth(hit);return;}
     if (tool==='decor' || tool==='face') {
       const decor=stampDecor(brushHits(hit));
       if (!decor.length) return;
@@ -956,6 +1017,7 @@ ui('undo').addEventListener('click',()=>{
     frameModel(avatar.model);
   } else {
     for (const [mesh,values] of last.changes) restoreBrushAttribute(mesh,last.attribute,values);
+    if(last.extraColors) for(const [mesh,values] of last.extraColors) restoreBrushAttribute(mesh,'color',values);
     invalidateBodyRig();
   }
   updateClayFusion(avatar.model);
