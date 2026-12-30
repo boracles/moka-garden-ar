@@ -21,7 +21,7 @@ export function defaultMarkers(avatar) {
     chin:joint('Head'),
     groin:midpoint(joint('ThighL'),joint('ThighR')),
   };
-  markers.groin.y-=.06;
+  markers.groin.y-=avatar.model.userData.studioBody?.015:.06;
 
   for (const side of sides) {
     const elbow=joint('Forearm'+side);
@@ -32,6 +32,17 @@ export function defaultMarkers(avatar) {
   return markers;
 }
 
+function mokaBind(originalMesh,mesh){
+ const src=originalMesh.geometry.attributes, dst=mesh.geometry.attributes;
+ const map=originalMesh.skeleton.bones.map(b=>mesh.skeleton.bones.findIndex(j=>j.name===b.name));
+ const idx=dst.skinIndex.array,wt=dst.skinWeight.array;
+ for(let j=0;j<wt.length;j++){
+ const weight=src.skinWeight.array[j],i=map[src.skinIndex.array[j]];
+ if(weight>0&&!(i>=0))throw Error('Missing skin joint');
+ idx[j]=weight>0?i:0;wt[j]=weight;
+ }
+ return mesh;
+}
 export function buildHumanoid(avatar,markers) {
   const source=snapshotModel(avatar);
   clearClayFusion(source,{dispose:false});
@@ -105,6 +116,7 @@ export function buildHumanoid(avatar,markers) {
   model.name='GardenCreature';
   const geometry=original.geometry.clone().applyMatrix4(original.matrixWorld);
   const body=bindClayBody(geometry,original.material,model,joints,segments);
+  if(avatar.model.userData.studioBody)mokaBind(original,body);
 
   const extraLegs=sides.flatMap(side=>{
     const originalLeg=source.getObjectByName('Extra leg '+side);
