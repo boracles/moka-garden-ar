@@ -475,12 +475,12 @@ function updateRuleOptions() {
     return avatar.parts.has(part);
   });
   parts.push(['head','머리']);
-  setChoices(ui('rule-part'),parts,'고르기');
+  setChoices(ui('rule-part'),parts,'선택하기');
   const part=ui('rule-part').value;
   const bendable=bendableParts.includes(part);
   const clayClip=clayClips.get(part);
   const actions=(partActions[part]??[]).filter(([value])=>value!=='recorded'||clayClip);
-  setChoices(ui('rule-action'),actions,'고르기');
+  setChoices(ui('rule-action'),actions,'선택하기');
   const isRecording=Boolean(clayRecording);
   ui('rule-options').hidden=!selectedRule();
   ui('rule-size-options').hidden=ui('rule-action').value==='recorded';
@@ -629,7 +629,7 @@ function updateBrushHint() {
     sculpt:ui('sculpt-direction-in').checked?'표면을 문질러 오목하게':'표면을 문질러 볼록하게',
     grab:'점토를 잡고 끄는 방향으로 늘리기',
     smooth:'표면을 문질러 매끈하게',
-    paint:'표면에 고른 색 칠하기',
+    paint:'표면에 선택한 색 칠하기',
     fill:'누른 부분을 통째로 칠하기',
     blend:'문질러 색을 번지게 하기',
     decor:'누른 곳에 장식 붙이기 · 끌면 이어서 붙어요',
@@ -1407,7 +1407,7 @@ ui('save-marker-work').addEventListener('click',async()=>{
   if (!motionClip || !selectedRule()) {
     status.textContent=!motionClip
       ? '동작 녹화에서 전신 동작을 녹화한 뒤 등록해 주세요.'
-      : '기능 붙이기에서 언제, 어느 부위가, 어떻게 움직일지 고른 뒤 등록해 주세요.';
+      : '기능 붙이기에서 언제, 어느 부위가, 어떻게 움직일지 선택한 뒤 등록해 주세요.';
     return;
   }
   registering=true;
