@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Montserrat:wght@300;400;500;600&display=swap">
   <title>또 다른 나 · 나다움을 찾아 AR로 띄우는 워크숍</title>
-  <script type="module" crossorigin src="./assets/index-face-20261230.js"></script>
+  <script type="module" crossorigin src="./assets/index-sculpt-20261230.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-ClVKoCsT.css">
 </head>
 <body>
@@ -71,6 +71,7 @@
       <aside class="control-panel" aria-label="단계별 활동">
         <section id="panel-make" class="panel">
           <div id="sculpt-options">
+            <fieldset class="part-settings" id="body-form-settings"><legend>몸 빚기</legend><label for="body-form">몸 모양</label><select id="body-form"><option value="basic">기본</option><option value="tower">길쭉하게</option><option value="round">통통하게</option><option value="wavy">울퉁불퉁하게</option><option value="asym">비대칭으로</option></select><p class="part-settings-hint">몸 모양을 고른 뒤 원하는 부분을 더 빚어요.</p></fieldset>
             <fieldset class="brush-settings">
               <legend>붓</legend>
               <div class="brush-direction" id="brush-shape" role="group" aria-label="빚는 방향">
@@ -93,13 +94,14 @@
               <label for="face-shape">모양</label>
               <select id="face-shape"><optgroup label="눈"><option value="face-round">동그란 눈</option><option value="face-oval">긴 타원 눈</option><option value="face-happy">웃는 눈</option><option value="face-sleepy">졸린 눈</option><option value="face-star">별 눈</option><option value="face-heart">하트 눈</option></optgroup><optgroup label="입"><option value="face-smile">웃는 입</option><option value="face-o">놀란 입</option><option value="face-frown">슬픈 입</option><option value="face-flat">일자 입</option></optgroup><optgroup label="꾸미기"><option value="face-brow">눈썹</option><option value="face-cheek">볼터치</option></optgroup></select>
               <select id="face-size" aria-label="얼굴 장식 크기"><option value="0.7">작게</option><option value="1" selected>보통</option><option value="1.6">크게</option></select>
-              <label for="face-color">색</label><input type="color" id="face-color" value="#282e31">
-              <p class="part-settings-hint">얼굴의 원하는 곳을 한 번 눌러 붙여요. 눈은 좌우 대칭을 켜면 두 개, 입은 하나씩 붙어요.</p>
+              <label for="mouth-style">입 표현</label><select id="mouth-style"><option value="carve">점토에 새기기</option><option value="attach">볼록하게 붙이기</option></select><label for="face-color">색</label><input type="color" id="face-color" value="#282e31">
+              <p class="part-settings-hint">원하는 곳을 눌러 얼굴을 만들어요. 입을 새기면 점토 표면이 오목하게 파여요.</p>
             </fieldset>
             <fieldset>
               <legend>색</legend>
               <div id="colors" class="colors" role="group" aria-label="기본 색"></div>
               <label class="custom-paint">직접 고르기 <input type="color" id="custom-color"></label>
+              <div class="finish-setting"><label for="body-pattern">색 무늬</label><select id="body-pattern"><option value="">직접 칠하기</option><option value="ocean">바다 소용돌이</option><option value="sunset">노을 그라데이션</option><option value="confetti">알록달록 물결</option><option value="leaf">숲의 얼룩</option></select></div>
               <div class="finish-setting"><label for="finish">질감</label>
                 <select id="finish"><option value="clay">도자기</option><option value="glossy">반들반들</option><option value="pearl">무지개 펄</option><option value="velvet">보송보송</option><option value="dreamy">몽글몽글</option></select>
               </div>
